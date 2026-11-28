@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raízes do Nordeste — Protótipo Multicanal & Gestão QA</title>
+
+  <!-- Tailwind CSS via CDN para estilização responsiva rápida -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts alinhadas ao Manual de Identidade Visual:
+       - Archivo Black: Títulos com peso de xilogravura / madeira entalhada
+       - Bitter: Subtítulos, preços e destaques de cardápio (Slab Serif tradicional)
+       - Nunito: Textos de apoio amigáveis e legíveis em mobile e totem -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bitter:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Configuração de tokens de design da marca Raízes do Nordeste no Tailwind
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cuscuz: '#F2B705',     // Amarelo Cuscuz / Manteiga (Primária)
+            terracota: '#C84B31',  // Terracota Barro de Caruaru (Primária / Ação)
+            cafe: '#3B2314',       // Marrom Café Passado (Contraste / Texto / Xilogravura)
+            tapioca: '#FAF3E0',    // Creme Tapioca / Massa (Fundo Principal)
+            milho: '#3A6B35',      // Verde Folha de Milho (Apoio / Sucesso / Natural)
+          },
+          fontFamily: {
+            xilo: ['"Archivo Black"', 'sans-serif'],
+            slab: ['"Bitter"', 'serif'],
+            sans: ['"Nunito"', 'sans-serif'],
+          },
+          boxShadow: {
+            xilo: '4px 4px 0px #3B2314',
+            'xilo-sm': '2px 2px 0px #3B2314',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos complementares para identidade de Cordel / Xilogravura e acessibilidade Touch */
+    body {
+      background-color: #FAF3E0;
+      color: #3B2314;
+      font-family: 'Nunito', sans-serif;
+      background-image: radial-gradient(rgba(59, 35, 20, 0.06) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    .borda-xilo {
+      border: 2px solid #3B2314;
+    }
+
+    .btn-xilo {
+      border: 2px solid #3B2314;
+      box-shadow: 3px 3px 0px #3B2314;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-xilo:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #3B2314;
+    }
+
+    /* Padrão decorativo inspirado em xilogravura / bandeirinhas nordestinas */
+    .faixa-cordel {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #3B2314,
+        #3B2314 10px,
+        #C84B31 10px,
+        #C84B31 20px,
+        #F2B705 20px,
+        #F2B705 30px
+      );
+      height: 8px;
+    }
+
+    /* Animação suave de fumaça para o ícone do cuscuz no logotipo */
+    @keyframes subirFumaca {
+      0%, 100% { transform: translateY(0px); opacity: 0.85; }
+      50% { transform: translateY(-3px); opacity: 0.4; }
+    }
+    .fumaca-animada {
+      animation: subirFumaca 2.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- FAIXA DECORATIVA SUPERIOR (IDENTIDADE CORDEL) -->
+  <div class="faixa-cordel w-full"></div>
+
+  <!-- BANNER DE CONTINGÊNCIA / MODO OFFLINE -->
+  <div id="bannerContingencia" class="hidden bg-cuscuz border-b-2 border-cafe px-4 py-2 text-center text-xs sm:text-sm font-bold text-cafe">
+    ⚠️ MODO DE CONTINGÊNCIA ATIVO (Simulação Horário de Pico): Cardápio carregado via Cache Local (`localStorage`) para garantir alta disponibilidade sem travar a loja.
+  </div>
+
+  <!-- CABEÇALHO PRINCIPAL COM LOGOTIPO SVG E SELETOR DE UNIDADE/AMBIENTE -->
+  <header class="bg-tapioca border-b-2 border-cafe sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Bloco 1: Logotipo Oficial em SVG -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-2xl bg-cuscuz borda-xilo shadow-xilo-sm flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Raízes do Nordeste">
+              <circle cx="32" cy="24" r="14" fill="#C84B31" stroke="#3B2314" stroke-width="2"/>
+              <path d="M32 4V8M16 10L19 13M48 10L45 13M10 24H14M50 24H54" stroke="#3B2314" stroke-width="2.5" stroke-linecap="round"/>
+              <path class="fumaca-animada" d="M25 16C25 13 27 12 27 9M32 14C32 11 34 10 34 7M39 16C39 13 41 12 41 9" stroke="#FAF3E0" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M21 38L24 23H40L43 38H21Z" fill="#F2B705" stroke="#3B2314" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M22.5 31H41.5" stroke="#C84B31" stroke-width="2"/>
+              <path d="M15 38H49L46 43H18L15 38Z" fill="#C84B31" stroke="#3B2314" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M26 43C25 48 21 51 18 54M32 43V56M38 43C39 48 43 51 46 54" stroke="#3A6B35" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-xilo text-lg sm:text-xl tracking-wide text-cafe leading-none">RAÍZES DO NORDESTE</h1>
+              <span class="bg-cafe text-cuscuz text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wider">★ DESDE 2020 ★</span>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-terracota mt-0.5">
+              “Aqui tem alegria, amor e comida boa”
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco 2: Controles de Contexto Sistêmico -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="flex items-center bg-white borda-xilo rounded-xl px-2.5 py-1.5 shadow-xilo-sm">
+          <span class="font-bold text-cafe mr-1.5">📍 Unidade:</span>
+          <select id="seletorUnidade" onchange="alterarUnidade()" class="bg-transparent font-bold text-terracota focus:outline-none cursor-pointer">
+            <option value="recife_completa">Recife - Boa Viagem (Cozinha Completa)</option>
+            <option value="shopping_reduzida">Salvador - Express Shopping (Formato Reduzido)</option>
+            <option value="caruaru_junina">Caruaru - Polo Cultural (Cozinha Completa)</option>
+          </select>
+        </div>
+
+        <button id="btnToggleJunino" onclick="alternarSazonalidade()" class="btn-xilo bg-white hover:bg-cuscuz/30 text-cafe font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+          <span>🔥</span>
+          <span id="labelSazonal">Período: Regular</span>
+        </button>
+
+        <button id="btnToggleCache" onclick="alternarModoCache()" class="btn-xilo bg-white hover:bg-terracota/20 text-cafe font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5" title="Simula queda de internet no horário de pico usando cache local">
+          <span>⚡</span>
+          <span id="labelCache">Rede: Online</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO ENTRE OS CANAIS DO ECOSSISTEMA -->
+    <nav class="bg-cafe text-tapioca px-4 py-2 overflow-x-auto">
+      <div class="max-w-7xl mx-auto flex items-center gap-2 min-w-max">
+        <span class="text-[11px] uppercase tracking-wider text-cuscuz font-bold mr-2">Visão do Sistema:</span>
+        
+        <button onclick="mudarAba('cliente')" id="tab-cliente" class="tab-btn bg-cuscuz text-cafe font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+          <span>📱</span> App & Totem (Cliente)
+        </button>
+
+        <button onclick="mudarAba('operacao')" id="tab-operacao" class="tab-btn bg-cafe hover:bg-white/10 text-tapioca font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+          <span>🏪</span> Balcão PDV & Cozinha
+          <span id="badgePedidosAtivos" class="bg-terracota text-white text-[11px] px-2 py-0.5 rounded-full">1</span>
+        </button>
+
+        <button onclick="mudarAba('gerente')" id="tab-gerente" class="tab-btn bg-cafe hover:bg-white/10 text-tapioca font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+          <span>📦</span> Painel Gerente (Unidade)
+        </button>
+
+        <button onclick="mudarAba('matriz')" id="tab-matriz" class="tab-btn bg-cafe hover:bg-white/10 text-tapioca font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+          <span>🏛️</span> Matriz & Auditoria LGPD
+        </button>
+
+        <button onclick="mudarAba('qa')" id="tab-qa" class="tab-btn bg-cafe hover:bg-white/10 text-tapioca font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+          <span>🧪</span> Painel QA & Métricas
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- =====================================================================
+         VISÃO 1: JORNADA DO CLIENTE (APP MOBILE & TOTEM DE AUTOATENDIMENTO)
+         ===================================================================== -->
+    <section id="view-cliente" class="space-y-6">
+      
+      <!-- Barra Superior do Canal Cliente -->
+      <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="bg-terracota text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">★ FEITO NA HORA ★</span>
+            <h2 id="tituloUnidadeAtual" class="font-slab font-extrabold text-lg sm:text-xl text-cafe">
+              Unidade Recife - Boa Viagem
+            </h2>
+          </div>
+          <p id="subtituloUnidadeAtual" class="text-xs sm:text-sm text-cafe/80 mt-1">
+            Estrutura: <strong>Cozinha Completa</strong> (Pratos na chapa e receitas regionais disponíveis)
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-tapioca borda-xilo rounded-xl p-1 flex items-center">
+            <button onclick="definirCanalCliente('APP')" id="btnModoApp" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cafe text-cuscuz transition">
+              📱 App Oficial
+            </button>
+            <button onclick="definirCanalCliente('TOTEM')" id="btnModoTotem" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-cafe hover:bg-cuscuz/40 transition">
+              🖥️ Totem Loja
+            </button>
+          </div>
+
+          <button onclick="abrirModalRastreio()" class="btn-xilo bg-milho text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5">
+            <span>⏱️</span> Acompanhar Pedido (<span id="codigoUltimoPedido">#RN-401</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Aviso exclusivo do Modo Totem -->
+      <div id="avisoModoTotem" class="hidden bg-cuscuz/40 borda-xilo rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🖥️</span>
+          <div class="text-xs sm:text-sm">
+            <p class="font-extrabold text-cafe">Modo Totem de Autoatendimento Ativo (Botões Ampliados Touch)</p>
+            <p class="text-cafe/80">Por segurança e conformidade <strong>LGPD</strong>, os dados da sessão são limpos automaticamente após inatividade.</p>
+          </div>
+        </div>
+        <button onclick="reiniciarSessaoTotem()" class="btn-xilo bg-white text-cafe text-xs font-extrabold px-3 py-2 rounded-xl shrink-0">
+          🔄 Simular Timeout / Limpar Sessão
+        </button>
+      </div>
+
+      <!-- Grid Principal: Cardápio Regional + Carrinho/Fidelidade/Checkout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- COLUNA ESQUERDA (7 colunas): Filtros e Cards do Cardápio -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button onclick="filtrarCategoria('TODOS')" data-cat="TODOS" class="cat-btn bg-cafe text-cuscuz borda-xilo px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0">
+              Todos os Pratos
+            </button>
+            <button onclick="filtrarCategoria('CUSCUZ')" data-cat="CUSCUZ" class="cat-btn bg-white text-cafe borda-xilo px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 hover:bg-cuscuz/30">
+              🌽 Cuscuz Recheado
+            </button>
+            <button onclick="filtrarCategoria('TAPIOCA')" data-cat="TAPIOCA" class="cat-btn bg-white text-cafe borda-xilo px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 hover:bg-cuscuz/30">
+              🥥 Tapiocas
+            </button>
+            <button onclick="filtrarCategoria('BOLOS')" data-cat="BOLOS" class="cat-btn bg-white text-cafe borda-xilo px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 hover:bg-cuscuz/30">
+              🍰 Bolos & Raízes
+            </button>
+            <button onclick="filtrarCategoria('BEBIDAS')" data-cat="BEBIDAS" class="cat-btn bg-white text-cafe borda-xilo px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 hover:bg-cuscuz/30">
+              ☕ Cafés & Sucos
+            </button>
+            <button onclick="filtrarCategoria('JUNINO')" data-cat="JUNINO" class="cat-btn bg-white text-cafe borda-xilo px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 hover:bg-cuscuz/30">
+              🔥 Arraiá Junino
+            </button>
+          </div>
+
+          <div id="gridCardapio" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA (5 colunas): Carrinho, Fidelidade LGPD e Pagamento Desacoplado -->
+        <div id="painelCarrinho" class="lg:col-span-5 bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-5 lg:sticky lg:top-28">
+          <div class="flex items-center justify-between border-b-2 border-cafe/15 pb-3">
+            <h3 class="font-xilo text-base sm:text-lg text-cafe flex items-center gap-2">
+              <span>🧺</span> Seu Pedido
+            </h3>
+            <span id="badgeCanalPedido" class="bg-cuscuz text-cafe borda-xilo text-xs font-extrabold px-2.5 py-0.5 rounded-lg">
+              Canal: APP
+            </span>
+          </div>
+
+          <!-- Modalidade de Entrega / Retirada -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-cafe/80 mb-1.5">
+              Como deseja receber?
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="selecionarModalidade('PICKUP')" id="modPickup" class="borda-xilo bg-cuscuz text-cafe font-extrabold text-xs py-2.5 px-3 rounded-xl text-center">
+                ⚡ Retirada Rápida (Pick-up)
+              </button>
+              <button onclick="selecionarModalidade('LOCAL')" id="modLocal" class="borda-xilo bg-tapioca text-cafe font-bold text-xs py-2.5 px-3 rounded-xl text-center">
+                🍽️ Comer na Loja
+              </button>
+            </div>
+          </div>
+
+          <!-- Itens do Carrinho -->
+          <div id="listaCarrinho" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+            <!-- Preenchido via JS -->
+          </div>
+
+          <!-- Programa de Fidelidade & Consentimento LGPD -->
+          <div class="bg-tapioca borda-xilo rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-slab font-extrabold text-xs sm:text-sm text-cafe flex items-center gap-1.5">
+                <span>🌻</span> Clube Raízes (Fidelidade + LGPD)
+              </span>
+              <span id="pontosPrevistos" class="bg-milho text-white text-[11px] font-bold px-2 py-0.5 rounded-full">
+                +0 pts
+              </span>
+            </div>
+
+            <div class="flex gap-2">
+              <input type="text" id="inputCpfCliente" maxlength="14" oninput="aplicarMascaraInputCPF(this)" placeholder="CPF (ex: 123.456.789-09)" class="w-full bg-white borda-xilo rounded-lg px-3 py-2 text-xs font-bold text-cafe focus:outline-none focus:ring-2 focus:ring-terracota" />
+              <button onclick="validarCpfFidelidade()" class="btn-xilo bg-cafe text-cuscuz text-xs font-extrabold px-3 py-2 rounded-lg shrink-0">
+                Vincular
+              </button>
+            </div>
+
+            <div id="statusFidelidadeCliente" class="hidden text-xs bg-milho/15 border border-milho text-milho font-bold px-2.5 py-1.5 rounded-lg">
+              <!-- Preenchido via JS -->
+            </div>
+
+            <div class="space-y-1.5 pt-1">
+              <label class="flex items-start gap-2 cursor-pointer text-[11px] leading-tight text-cafe">
+                <input type="checkbox" id="checkLgpdBasico" class="mt-0.5 accent-terracota w-4 h-4 shrink-0" />
+                <span>
+                  <strong>Consentimento Obrigatório (LGPD):</strong> Autorizo o uso do meu CPF para acúmulo de pontos e descontos progressivos.
+                  <button type="button" onclick="abrirModalLGPD()" class="underline text-terracota font-extrabold ml-1">Ler Política</button>
+                </span>
+              </label>
+
+              <label class="flex items-start gap-2 cursor-pointer text-[11px] leading-tight text-cafe/80">
+                <input type="checkbox" id="checkLgpdMarketing" class="mt-0.5 accent-terracota w-4 h-4 shrink-0" />
+                <span>
+                  (Opcional) Aceito receber promoções segmentadas conforme meu perfil e frequência de consumo.
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Checkout Desacoplado -->
+          <div class="space-y-3 border-t-2 border-cafe/15 pt-3">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-bold text-cafe/80">Total do Pedido:</span>
+              <span id="valorTotalCarrinho" class="font-slab font-extrabold text-xl text-terracota">R$ 0,00</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="selecionarPagamento('PIX')" id="payPix" class="borda-xilo bg-cafe text-cuscuz text-xs font-extrabold py-2 rounded-xl">
+                💠 Pix Instantâneo
+              </button>
+              <button onclick="selecionarPagamento('CARTAO')" id="payCartao" class="borda-xilo bg-white text-cafe text-xs font-bold py-2 rounded-xl">
+                💳 Cartão (Gateway)
+              </button>
+            </div>
+
+            <div class="bg-cafe/5 rounded-xl p-2.5 text-[11px]">
+              <label class="font-extrabold text-cafe block mb-1">🧪 Simulador QA — Resposta do Gateway Externo:</label>
+              <select id="simuladorGateway" class="w-full bg-white borda-xilo rounded-lg px-2 py-1.5 font-bold text-cafe">
+                <option value="APROVADO">✅ Pagamento Aprovado (Caminho Feliz)</option>
+                <option value="RECUSADO">❌ Cartão/Pix Recusado pela Operadora (CT-08)</option>
+                <option value="TIMEOUT">⏳ Timeout / Falha de Comunicação 15s (CT-09)</option>
+              </select>
+            </div>
+
+            <button id="btnFinalizarPedido" onclick="finalizarPedido()" class="btn-xilo w-full bg-terracota hover:bg-terracota/90 text-white font-xilo text-sm py-3.5 rounded-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span>FINALIZAR E PAGAR AGORA</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISÃO 2: OPERAÇÃO DA LOJA (BALCÃO PDV + FILA DE COZINHA/EXPEDIÇÃO)
+         ===================================================================== -->
+    <section id="view-operacao" class="hidden space-y-6">
+      <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="bg-cuscuz text-cafe borda-xilo text-xs font-extrabold px-2.5 py-0.5 rounded-lg">OPERAÇÃO EM TEMPO REAL</span>
+          <h2 class="font-slab font-extrabold text-xl text-cafe mt-1">Atendimento Balcão (PDV) & Expedição Unificada</h2>
+          <p class="text-xs text-cafe/80">Pedidos do App, Totem e Balcão convergem para uma única fila de preparo sem perda de sincronia.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-4">
+          <h3 class="font-xilo text-base text-cafe border-b-2 border-cafe/15 pb-2">⚡ Lançamento Rápido — Balcão</h3>
+          <p class="text-xs text-cafe/80">Clique no item para registrar pedido presencial instantâneo na fila da cozinha:</p>
+          <div id="gridPdvRapido" class="grid grid-cols-1 gap-2.5">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-4">
+          <div class="flex items-center justify-between border-b-2 border-cafe/15 pb-2">
+            <h3 class="font-xilo text-base text-cafe">🍳 Fila de Preparo & Retirada (KDS)</h3>
+            <span class="text-xs font-bold text-milho">● Sincronizado com Status do Cliente</span>
+          </div>
+          <div id="listaFilaPedidos" class="space-y-3">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISÃO 3: PAINEL DO GERENTE DA UNIDADE (FINANCEIRO, TOP 5 & ESTOQUE)
+         ===================================================================== -->
+    <section id="view-gerente" class="hidden space-y-6">
+      
+      <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="bg-cafe text-cuscuz text-xs font-extrabold px-2.5 py-0.5 rounded-lg">GESTÃO DA UNIDADE</span>
+            <h2 id="gerenteNomeUnidade" class="font-slab font-extrabold text-lg sm:text-xl text-cafe">
+              Unidade Recife - Boa Viagem
+            </h2>
+          </div>
+          <p id="gerenteEquipeResumo" class="text-xs text-cafe/80 mt-1">
+            Equipe no turno: <strong>7 colaboradores</strong> (2 Balcão • 4 Cozinha • 1 Gerente)
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-cafe/80">Período de Análise:</span>
+          <div class="bg-tapioca borda-xilo rounded-xl p-1 flex items-center">
+            <button onclick="alterarPeriodoGerente('dia')" id="btnPeriodo-dia" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cafe text-cuscuz transition">
+              Dia
+            </button>
+            <button onclick="alterarPeriodoGerente('mes')" id="btnPeriodo-mes" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-cafe hover:bg-cuscuz/40 transition">
+              Mês
+            </button>
+            <button onclick="alterarPeriodoGerente('ano')" id="btnPeriodo-ano" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-cafe hover:bg-cuscuz/40 transition">
+              Ano
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 1 DE KPIs: Faturamento & Metas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">Faturamento Hoje (Dia)</span>
+            <p id="kpiFaturamentoDia" class="font-slab font-extrabold text-2xl text-milho mt-1">R$ 3.480,00</p>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-[11px] font-bold text-cafe/80 mb-1">
+              <span id="kpiMetaDiaTexto">Meta Dia: R$ 4.000,00</span>
+              <span id="kpiMetaDiaPercentual" class="text-terracota font-extrabold">87%</span>
+            </div>
+            <div class="w-full bg-tapioca borda-xilo h-2.5 rounded-full overflow-hidden">
+              <div id="barraMetaDia" class="bg-milho h-full transition-all duration-300" style="width: 87%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">Faturamento Mensal</span>
+            <p id="kpiFaturamentoMes" class="font-slab font-extrabold text-2xl text-cafe mt-1">R$ 94.200,00</p>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-[11px] font-bold text-cafe/80 mb-1">
+              <span id="kpiMetaMesTexto">Meta Mês: R$ 105.000,00</span>
+              <span id="kpiMetaMesPercentual" class="text-milho font-extrabold">90%</span>
+            </div>
+            <div class="w-full bg-tapioca borda-xilo h-2.5 rounded-full overflow-hidden">
+              <div id="barraMetaMes" class="bg-cuscuz h-full transition-all duration-300" style="width: 90%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">Faturamento Anual (Acum.)</span>
+            <p id="kpiFaturamentoAno" class="font-slab font-extrabold text-2xl text-terracota mt-1">R$ 1.085.400,00</p>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-[11px] font-bold text-cafe/80 mb-1">
+              <span id="kpiMetaAnoTexto">Meta Ano: R$ 1.200.000,00</span>
+              <span id="kpiMetaAnoPercentual" class="text-cafe font-extrabold">90%</span>
+            </div>
+            <div class="w-full bg-tapioca borda-xilo h-2.5 rounded-full overflow-hidden">
+              <div id="barraMetaAno" class="bg-terracota h-full transition-all duration-300" style="width: 90%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-cuscuz/35 borda-xilo rounded-2xl p-4 shadow-xilo flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe">⏰ Horário de Maior Pico</span>
+            <p id="kpiHorarioPico" class="font-slab font-extrabold text-base sm:text-lg text-cafe mt-1.5 leading-snug">
+              07h30–09h30 e 12h00–13h45
+            </p>
+          </div>
+          <p id="kpiDetalhePico" class="text-[11px] font-bold text-terracota mt-2">
+            🔥 Fluxo intenso café da manhã & almoço
+          </p>
+        </div>
+      </div>
+
+      <!-- BLOCO 2 DE KPIs: Saúde Financeira -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">🏢 Custos Fixos (Mês)</span>
+          <p id="kpiCustosFixos" class="font-slab font-extrabold text-xl text-cafe mt-1">R$ 28.500,00</p>
+          <span class="text-[11px] font-semibold text-cafe/75 block mt-1">Aluguel, folha fixa, energia e água</span>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">📉 Custos Previstos (Insumos)</span>
+          <p id="kpiCustosPrevistos" class="font-slab font-extrabold text-xl text-terracota mt-1">R$ 42.100,00</p>
+          <span class="text-[11px] font-semibold text-cafe/75 block mt-1">CMV previsto, embalagens e taxas</span>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">💵 Fluxo de Caixa Líquido</span>
+            <span id="badgePeriodoCaixa" class="bg-tapioca borda-xilo text-[10px] font-extrabold px-2 py-0.5 rounded-md text-cafe">DIA</span>
+          </div>
+          <p id="kpiFluxoCaixa" class="font-slab font-extrabold text-xl text-milho mt-1">+ R$ 1.420,00</p>
+          <span class="text-[11px] font-semibold text-cafe/75 block mt-1">Saldo operacional (Entradas − Saídas)</span>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">📈 Margem de Lucro Líquida</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <p id="kpiMargemLucro" class="font-slab font-extrabold text-2xl text-milho">25,1%</p>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">Saudável</span>
+          </div>
+          <span id="kpiLucroEstimado" class="text-[11px] font-semibold text-cafe/75 block mt-1">Lucro líquido est.: R$ 23.600,00/mês</span>
+        </div>
+      </div>
+
+      <!-- BLOCO 3: Top 5 Itens Mais Pedidos -->
+      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-cafe/15 pb-3">
+          <div>
+            <h3 class="font-xilo text-base sm:text-lg text-cafe">🏆 Top 5 Itens Mais Pedidos da Unidade</h3>
+            <p id="subtituloTop5Gerente" class="text-xs text-cafe/80">
+              Ranking consolidado de vendas (App, Totem e Balcão) — Filtro ativo: <strong>Hoje (Dia)</strong>
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button onclick="alterarPeriodoGerente('dia')" class="btn-xilo bg-tapioca hover:bg-cuscuz/50 text-cafe font-bold px-2.5 py-1 rounded-lg">Hoje</button>
+            <button onclick="alterarPeriodoGerente('mes')" class="btn-xilo bg-tapioca hover:bg-cuscuz/50 text-cafe font-bold px-2.5 py-1 rounded-lg">Mês</button>
+            <button onclick="alterarPeriodoGerente('ano')" class="btn-xilo bg-tapioca hover:bg-cuscuz/50 text-cafe font-bold px-2.5 py-1 rounded-lg">Ano</button>
+          </div>
+        </div>
+
+        <div id="listaTop5Gerente" class="space-y-3">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+      <!-- BLOCO 4: Controle de Estoque Local -->
+      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-cafe/15 pb-3">
+          <div>
+            <h3 class="font-xilo text-base sm:text-lg text-cafe">📦 Controle de Estoque Local da Unidade</h3>
+            <p class="text-xs text-cafe/80">Zerar o estoque de um item bloqueia imediatamente sua venda no App e no Totem desta loja.</p>
+          </div>
+          <button onclick="abrirModalAuditoria('DESCONTO_MANUAL', 'Pedido #RN-401')" class="btn-xilo bg-cuscuz text-cafe text-xs font-extrabold px-3.5 py-2 rounded-xl">
+            🔐 Registrar Operação Sensível (Com Justificativa)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-tapioca border-b-2 border-cafe text-cafe font-extrabold">
+                <th class="p-3">Produto / Receita</th>
+                <th class="p-3">Categoria</th>
+                <th class="p-3">Estoque Atual</th>
+                <th class="p-3">Status no Cardápio</th>
+                <th class="p-3 text-right">Ações do Gerente</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaEstoqueGerente" class="divide-y divide-cafe/15">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISÃO 4: DASHBOARD EXECUTIVO DA MATRIZ & AUDITORIA LGPD
+         ===================================================================== -->
+    <section id="view-matriz" class="hidden space-y-6">
+      <div class="bg-cafe text-tapioca borda-xilo rounded-2xl p-5 shadow-xilo flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-cuscuz text-cafe text-xs font-extrabold px-2.5 py-0.5 rounded-lg">GOVERNANÇA FRANQUEADORA</span>
+          <h2 class="font-xilo text-lg sm:text-xl text-cuscuz mt-1">Painel Consolidado da Matriz & Conformidade LGPD</h2>
+          <p class="text-xs text-tapioca/85 mt-1">Visão estratégica multi-unidades com anonimização de dados pessoais e trilha imutável de auditoria.</p>
+        </div>
+        <button onclick="simularAnonimizacaoLGPD()" class="btn-xilo bg-terracota text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0">
+          🛡️ Testar Direito ao Esquecimento / Anonimização (CT-07)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-4">
+          <h3 class="font-slab font-extrabold text-base text-cafe">📊 Participação por Canal de Venda (Rede)</h3>
+          <div class="space-y-3 text-xs font-bold">
+            <div>
+              <div class="flex justify-between mb-1"><span>📱 Aplicativo Oficial (Pick-up & Antecipado)</span><span>46%</span></div>
+              <div class="w-full bg-tapioca borda-xilo h-4 rounded-full overflow-hidden">
+                <div class="bg-terracota h-full" style="width: 46%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>🖥️ Totens de Autoatendimento</span><span>34%</span></div>
+              <div class="w-full bg-tapioca borda-xilo h-4 rounded-full overflow-hidden">
+                <div class="bg-cuscuz h-full" style="width: 34%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>🏪 Atendimento Balcão (PDV)</span><span>20%</span></div>
+              <div class="w-full bg-tapioca borda-xilo h-4 rounded-full overflow-hidden">
+                <div class="bg-milho h-full" style="width: 20%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-3">
+          <h3 class="font-slab font-extrabold text-base text-cafe">👥 Perfil de Fidelidade (Dados Anonimizados - LGPD)</h3>
+          <p class="text-xs text-cafe/80">Conforme diretriz da diretoria, relatórios estratégicos agregam perfis sem expor CPFs individuais:</p>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="bg-tapioca borda-xilo rounded-xl p-3">
+              <span class="text-[11px] font-bold text-cafe/70">Faixa Predominante</span>
+              <p class="font-slab font-extrabold text-base text-cafe">25 a 44 anos (62%)</p>
+            </div>
+            <div class="bg-tapioca borda-xilo rounded-xl p-3">
+              <span class="text-[11px] font-bold text-cafe/70">Taxa de Opt-in LGPD</span>
+              <p class="font-slab font-extrabold text-base text-milho">91,4% explícito</p>
+            </div>
+            <div class="bg-tapioca borda-xilo rounded-xl p-3">
+              <span class="text-[11px] font-bold text-cafe/70">Campeão da Rede</span>
+              <p class="font-slab font-extrabold text-sm text-terracota">Cuscuz Carne de Sol</p>
+            </div>
+            <div class="bg-tapioca borda-xilo rounded-xl p-3">
+              <span class="text-[11px] font-bold text-cafe/70">Recorrência Mensal</span>
+              <p class="font-slab font-extrabold text-base text-cafe">3,8 visitas/mês</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-3">
+        <h3 class="font-xilo text-base text-cafe">📜 Trilha de Auditoria (Operações Sensíveis & Acessos LGPD)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-cafe text-cuscuz">
+                <th class="p-2.5">Data / Hora</th>
+                <th class="p-2.5">Unidade</th>
+                <th class="p-2.5">Responsável / Canal</th>
+                <th class="p-2.5">Operação Auditada</th>
+                <th class="p-2.5">Justificativa / Detalhe</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaAuditoriaMatriz" class="divide-y divide-cafe/15 font-semibold">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISÃO 5: PAINEL DE GARANTIA DA QUALIDADE (MÉTRICAS ISO 25010 & EXECUÇÃO QA)
+         ===================================================================== -->
+    <section id="view-qa" class="hidden space-y-6">
+      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-milho text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg">TRILHA QUALIDADE DE SOFTWARE • ISO/IEC 25010</span>
+          <h2 class="font-xilo text-lg sm:text-xl text-cafe mt-1">Painel de Métricas (KPIs/SLOs) & Execução de Testes</h2>
+          <p class="text-xs text-cafe/80 mt-1">
+            Ambiente de homologação para coleta de evidências rastreáveis (<strong>Requisito → Caso de Teste → Evidência</strong>) e validação de metas de qualidade.
+          </p>
+        </div>
+        <button onclick="simularTesteCargaQA()" class="btn-xilo bg-cuscuz text-cafe text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0">
+          ⚡ Simular Benchmark (500 Usuários Simultâneos)
+        </button>
+      </div>
+
+      <!-- Grade das 6 Métricas Mínimas Obrigatórias -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">1. Taxa de Defeitos Críticos</span>
+            <span id="badgeStatusDefeitos" class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≤ 2,0%</span>
+          </div>
+          <p id="kpiQaDefeitos" class="font-slab font-extrabold text-2xl text-milho mt-1">0,0%</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Calculada dinamicamente sobre os cenários executados abaixo.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">2. Cobertura de Testes</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≥ 80%</span>
+          </div>
+          <p id="kpiQaCobertura" class="font-slab font-extrabold text-2xl text-cafe mt-1">85,0%</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Regras críticas (Pedido, Estoque, Gateway Mock e LGPD) cobertas.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">3. Tempo Médio de Resposta</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &lt; 2,0s</span>
+          </div>
+          <p id="kpiQaTempoResposta" class="font-slab font-extrabold text-2xl text-milho mt-1">0,34s (340ms)</p>
+          <p id="kpiQaDetalheCarga" class="text-[11px] text-cafe/75 mt-1">Latência média de renderização e troca de estado local.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">4. Disponibilidade (SLA)</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≥ 99,5%</span>
+          </div>
+          <p class="font-slab font-extrabold text-2xl text-cafe mt-1">99,85%</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Garantida via fallback de cache local (`localStorage`) no pico.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">5. Satisfação do Usuário (UAT)</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &gt; 85%</span>
+          </div>
+          <p class="font-slab font-extrabold text-2xl text-milho mt-1">92,4%</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Fluxo concluído em até 3 cliques com contraste acessível.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">6. Tempo Médio Correção (MTTR)</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &lt; 24h</span>
+          </div>
+          <p class="font-slab font-extrabold text-2xl text-terracota mt-1">4h 15min</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Isolamento modular facilita correção rápida de defeitos críticos.</p>
+        </div>
+      </div>
+
+      <!-- Matriz Interativa de Rastreabilidade e Execução de Casos de Teste -->
+      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-cafe/15 pb-3">
+          <div>
+            <h3 class="font-xilo text-base sm:text-lg text-cafe">📋 Matriz de Rastreabilidade & Execução (CT-01 a CT-12)</h3>
+            <p class="text-xs text-cafe/80">Execute cada cenário nas abas anteriores e registre o resultado abaixo para evidenciar no Relatório de Conformidade:</p>
+          </div>
+          <span id="resumoExecucaoQa" class="bg-tapioca borda-xilo text-xs font-extrabold px-3 py-1.5 rounded-xl text-cafe">
+            12/12 Cenários Aprovados
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-cafe text-cuscuz">
+                <th class="p-2.5">Caso de Teste</th>
+                <th class="p-2.5">Requisito</th>
+                <th class="p-2.5">Tipo / Canal</th>
+                <th class="p-2.5">Critério de Aceite / Evidência</th>
+                <th class="p-2.5 text-center">Status Execução</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaCasosTesteQa" class="divide-y divide-cafe/15 font-semibold">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA FLUTUANTE DE ATALHO DO CESTO (MOBILE/TABLET < 1024px) -->
+  <div id="barraCarrinhoMobile" class="hidden lg:hidden fixed bottom-3 left-3 right-3 z-40">
+    <button onclick="irParaCarrinhoMobile()" class="btn-xilo w-full bg-terracota text-white px-4 py-3 rounded-2xl flex items-center justify-between text-xs sm:text-sm font-extrabold">
+      <span class="flex items-center gap-2">
+        <span>🧺</span>
+        <span id="mobileQtdItens">0 itens no cesto</span>
+      </span>
+      <span class="bg-cuscuz text-cafe px-2.5 py-1 rounded-lg font-slab">
+        Ver Cesto • <span id="mobileTotalCesto">R$ 0,00</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- RODAPÉ -->
+  <footer class="bg-cafe text-tapioca border-t-2 border-cafe mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-cuscuz font-bold">★ ★ ★</span>
+        <span class="font-slab font-bold">RECEITA DA DONA FRANCISCA — REDE RAÍZES DO NORDESTE</span>
+        <span class="text-cuscuz font-bold">★ ★ ★</span>
+      </div>
+      <p class="text-tapioca/75 text-center sm:text-right">
+        Ambiente de Homologação (SUT) • Projeto Multidisciplinar — Qualidade de Software (UNINTER)
+      </p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAIS DE FEEDBACK E INTERAÇÃO
+       ===================================================================== -->
+
+  <!-- Modal 1: Acompanhamento de Pedido em Tempo Real -->
+  <div id="modalRastreio" class="hidden fixed inset-0 bg-cafe/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-tapioca borda-xilo rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-xilo space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-cafe/15 pb-3">
+        <h3 class="font-xilo text-lg text-cafe">Acompanhamento do Pedido</h3>
+        <button onclick="fecharModal('modalRastreio')" class="font-extrabold text-cafe hover:text-terracota text-lg">✕</button>
+      </div>
+
+      <div id="conteudoRastreio" class="space-y-4">
+        <!-- Preenchido dinamicamente -->
+      </div>
+
+      <button onclick="fecharModal('modalRastreio')" class="btn-xilo w-full bg-cafe text-cuscuz font-extrabold py-2.5 rounded-xl text-xs">
+        Fechar Acompanhamento
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal 2: Política de Privacidade e LGPD -->
+  <div id="modalLGPD" class="hidden fixed inset-0 bg-cafe/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white borda-xilo rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xilo space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-cafe/15 pb-3">
+        <h3 class="font-xilo text-base sm:text-lg text-cafe">🛡️ Privacidade e LGPD — Raízes do Nordeste</h3>
+        <button onclick="fecharModal('modalLGPD')" class="font-extrabold text-cafe text-lg">✕</button>
+      </div>
+      <div class="text-xs sm:text-sm space-y-2 text-cafe/90 leading-relaxed">
+        <p><strong>1. Finalidade Específica:</strong> Seu CPF é utilizado exclusivamente para contabilizar pontos no <em>Clube Raízes</em> e liberar descontos progressivos.</p>
+        <p><strong>2. Minimização e Mascaramento:</strong> Nas telas de balcão e relatórios gerenciais, seu CPF é mascarado (<code>***.456.789-**</code>).</p>
+        <p><strong>3. Anonimização:</strong> Estudos de perfil (faixa etária e frequência) utilizados pela Matriz são totalmente anonimizados.</p>
+        <p><strong>4. Revogação a qualquer momento:</strong> Você pode solicitar a anonimização dos seus dados cadastrais pelo app ou balcão com registro em trilha de auditoria.</p>
+      </div>
+      <button onclick="fecharModal('modalLGPD')" class="btn-xilo w-full bg-milho text-white font-extrabold py-2.5 rounded-xl text-xs">
+        Entendi os Termos de Privacidade
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal 3: Justificativa Obrigatória para Operação Sensível -->
+  <div id="modalAuditoria" class="hidden fixed inset-0 bg-cafe/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white borda-xilo rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-xilo space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-cafe/15 pb-3">
+        <h3 class="font-xilo text-base text-cafe">🔐 Auditoria de Operação Sensível</h3>
+        <button onclick="fecharModal('modalAuditoria')" class="font-extrabold text-cafe text-lg">✕</button>
+      </div>
+      <p id="descOperacaoAuditoria" class="text-xs font-bold text-terracota"></p>
+      <div>
+        <label class="block text-xs font-extrabold text-cafe mb-1">Justificativa Obrigatória (mín. 15 caracteres):</label>
+        <textarea id="inputJustificativaAuditoria" rows="3" placeholder="Ex: Cliente solicitou cancelamento antes do início do preparo na chapa..." class="w-full bg-tapioca borda-xilo rounded-xl p-2.5 text-xs font-semibold text-cafe focus:outline-none"></textarea>
+        <p id="erroJustificativa" class="hidden text-xs text-terracota font-extrabold mt-1"></p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="fecharModal('modalAuditoria')" class="btn-xilo flex-1 bg-white text-cafe font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+        <button onclick="confirmarOperacaoAuditoria()" class="btn-xilo flex-1 bg-terracota text-white font-extrabold py-2.5 rounded-xl text-xs">Confirmar e Auditar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Notificação Flutuante -->
+  <div id="toastNotificacao" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 sm:max-w-sm bg-cafe text-tapioca borda-xilo rounded-2xl p-4 shadow-xilo transition-all">
+    <div class="flex items-start gap-3">
+      <span id="toastIcone" class="text-xl">✅</span>
+      <div class="flex-1 text-xs">
+        <p id="toastTitulo" class="font-extrabold text-cuscuz text-sm"></p>
+        <p id="toastMensagem" class="mt-0.5 leading-relaxed"></p>
+        <div id="toastAcoesExtra" class="mt-2 hidden flex gap-2"></div>
+      </div>
+      <button onclick="esconderToast()" class="text-tapioca/70 hover:text-white font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LÓGICA JAVASCRIPT COMPLETA
+       ===================================================================== -->
+  <script>
+    const estadoSistema = {
+      unidadeAtual: 'recife_completa',
+      periodoGerente: 'dia',
+      periodoJuninoAtivo: false,
+      modoCacheOffline: false,
+      canalCliente: 'APP',
+      categoriaFiltro: 'TODOS',
+      modalidadePedido: 'PICKUP',
+      metodoPagamento: 'PIX',
+      processandoPagamento: false,
+      cpfVinculado: null,
+      carrinho: [],
+      ultimoPedidoId: '#RN-401',
+      contadorPedidos: 401,
+      operacaoAuditoriaPendente: null,
+
+      unidades: {
+        recife_completa: {
+          nome: 'Unidade Recife - Boa Viagem',
+          cozinhaCompleta: true,
+          descricaoEstrutura: 'Cozinha Completa (Pratos na chapa e receitas regionais disponíveis)',
+          indicadores: {
+            equipeResumo: '7 colaboradores (2 Balcão • 4 Cozinha • 1 Gerente)',
+            faturamentoDia: 3480.00,
+            metaDia: 4000.00,
+            faturamentoMes: 94200.00,
+            metaMes: 105000.00,
+            faturamentoAno: 1085400.00,
+            metaAno: 1200000.00,
+            custosFixos: 28500.00,
+            custosPrevistos: 42100.00,
+            fluxoCaixa: { dia: 1420.00, mes: 23600.00, ano: 271350.00 },
+            margemLucro: '25,1%',
+            lucroMensalEstimado: 23600.00,
+            horarioPico: '07h30–09h30 e 12h00–13h45',
+            detalhePico: '🔥 Alta demanda no café da manhã e almoço executivo',
+            top5: {
+              dia: [
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 51, receita: 484.50, icone: '☕' },
+                { nome: 'Cuscuz Nordestino Completo', qtd: 42, receita: 793.80, icone: '🌽' },
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 36, receita: 522.00, icone: '🥥' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 24, receita: 264.00, icone: '🍰' },
+                { nome: 'Suco Natural de Caju da Serra', qtd: 19, receita: 169.10, icone: '🍹' }
+              ],
+              mes: [
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 1420, receita: 13490.00, icone: '☕' },
+                { nome: 'Cuscuz Nordestino Completo', qtd: 1180, receita: 22302.00, icone: '🌽' },
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 980, receita: 14210.00, icone: '🥥' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 640, receita: 7040.00, icone: '🍰' },
+                { nome: 'Suco Natural de Caju da Serra', qtd: 510, receita: 4539.00, icone: '🍹' }
+              ],
+              ano: [
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 16800, receita: 159600.00, icone: '☕' },
+                { nome: 'Cuscuz Nordestino Completo', qtd: 14200, receita: 268380.00, icone: '🌽' },
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 11500, receita: 166750.00, icone: '🥥' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 7900, receita: 86900.00, icone: '🍰' },
+                { nome: 'Combo Arraiá: Pamonha + Canjica', qtd: 3450, receita: 72450.00, icone: '🔥' }
+              ]
+            }
+          }
+        },
+        shopping_reduzida: {
+          nome: 'Unidade Salvador - Express Shopping',
+          cozinhaCompleta: false,
+          descricaoEstrutura: 'Formato Reduzido (Itens rápidos e aquecidos — pratos de chapa ocultados)',
+          indicadores: {
+            equipeResumo: '4 colaboradores (2 Balcão/Totem • 1 Copa Rápida • 1 Gerente)',
+            faturamentoDia: 2190.00,
+            metaDia: 2500.00,
+            faturamentoMes: 61400.00,
+            metaMes: 65000.00,
+            faturamentoAno: 712800.00,
+            metaAno: 750000.00,
+            custosFixos: 22000.00,
+            custosPrevistos: 24800.00,
+            fluxoCaixa: { dia: 890.00, mes: 14600.00, ano: 171070.00 },
+            margemLucro: '23,8%',
+            lucroMensalEstimado: 14600.00,
+            horarioPico: '12h30–14h15 e 17h30–19h30',
+            detalhePico: '🛍️ Fluxo concentrado no lanche da tarde e saída de expediente',
+            top5: {
+              dia: [
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 48, receita: 696.00, icone: '🥥' },
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 44, receita: 418.00, icone: '☕' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 31, receita: 341.00, icone: '🍰' },
+                { nome: 'Suco Natural de Caju da Serra', qtd: 27, receita: 240.30, icone: '🍹' },
+                { nome: 'Tapioca Express de Queijo Coalho', qtd: 22, receita: 286.00, icone: '🧀' }
+              ],
+              mes: [
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 1390, receita: 20155.00, icone: '🥥' },
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 1280, receita: 12160.00, icone: '☕' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 890, receita: 9790.00, icone: '🍰' },
+                { nome: 'Suco Natural de Caju da Serra', qtd: 760, receita: 6764.00, icone: '🍹' },
+                { nome: 'Tapioca Express de Queijo Coalho', qtd: 650, receita: 8450.00, icone: '🧀' }
+              ],
+              ano: [
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 15900, receita: 230550.00, icone: '🥥' },
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 14700, receita: 139650.00, icone: '☕' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 10200, receita: 112200.00, icone: '🍰' },
+                { nome: 'Suco Natural de Caju da Serra', qtd: 8800, receita: 78320.00, icone: '🍹' },
+                { nome: 'Combo Arraiá: Pamonha + Canjica', qtd: 2900, receita: 60900.00, icone: '🔥' }
+              ]
+            }
+          }
+        },
+        caruaru_junina: {
+          nome: 'Unidade Caruaru - Polo Cultural',
+          cozinhaCompleta: true,
+          descricaoEstrutura: 'Cozinha Completa + Tradição do Forró',
+          indicadores: {
+            equipeResumo: '9 colaboradores (3 Balcão • 5 Cozinha • 1 Gerente)',
+            faturamentoDia: 4120.00,
+            metaDia: 3800.00,
+            faturamentoMes: 112500.00,
+            metaMes: 100000.00,
+            faturamentoAno: 1290000.00,
+            metaAno: 1150000.00,
+            custosFixos: 24000.00,
+            custosPrevistos: 51200.00,
+            fluxoCaixa: { dia: 1850.00, mes: 37300.00, ano: 412800.00 },
+            margemLucro: '33,1%',
+            lucroMensalEstimado: 37300.00,
+            horarioPico: '08h00–10h30 e 18h30–21h00',
+            detalhePico: '🎉 Meta superada! Forte movimento turístico e noturno',
+            top5: {
+              dia: [
+                { nome: 'Cuscuz Nordestino Completo', qtd: 64, receita: 1209.60, icone: '🌽' },
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 58, receita: 551.00, icone: '☕' },
+                { nome: 'Combo Arraiá: Pamonha + Canjica', qtd: 49, receita: 1029.00, icone: '🔥' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 39, receita: 429.00, icone: '🍰' },
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 33, receita: 478.50, icone: '🥥' }
+              ],
+              mes: [
+                { nome: 'Cuscuz Nordestino Completo', qtd: 1820, receita: 34398.00, icone: '🌽' },
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 1690, receita: 16055.00, icone: '☕' },
+                { nome: 'Combo Arraiá: Pamonha + Canjica', qtd: 1340, receita: 28140.00, icone: '🔥' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 1120, receita: 12320.00, icone: '🍰' },
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 940, receita: 13630.00, icone: '🥥' }
+              ],
+              ano: [
+                { nome: 'Cuscuz Nordestino Completo', qtd: 21400, receita: 404460.00, icone: '🌽' },
+                { nome: 'Café Coado no Pano + Broa de Milho', qtd: 19800, receita: 188100.00, icone: '☕' },
+                { nome: 'Bolo de Macaxeira Caramelizado', qtd: 13100, receita: 144100.00, icone: '🍰' },
+                { nome: 'Tapioca Rendada de Coco e Queijo', qtd: 10900, receita: 158050.00, icone: '🥥' },
+                { nome: 'Combo Arraiá: Pamonha + Canjica', qtd: 9850, receita: 206850.00, icone: '🔥' }
+              ]
+            }
+          }
+        }
+      },
+
+      produtos: [
+        {
+          id: 1,
+          nome: 'Cuscuz Nordestino Completo',
+          categoria: 'CUSCUZ',
+          preco: 18.90,
+          descricao: 'Flocão de milho cozido no vapor com carne de sol na nata, queijo coalho assado e manteiga de garrafa.',
+          exigeCozinhaCompleta: true,
+          sazonalJunino: false,
+          estoque: 14,
+          icone: '🌽'
+        },
+        {
+          id: 2,
+          nome: 'Tapioca Rendada de Coco e Queijo',
+          categoria: 'TAPIOCA',
+          preco: 14.50,
+          descricao: 'Goma fresca peneirada na hora com coco ralado úmido e queijo coalho derretido.',
+          exigeCozinhaCompleta: false,
+          sazonalJunino: false,
+          estoque: 22,
+          icone: '🥥'
+        },
+        {
+          id: 3,
+          nome: 'Bolo de Macaxeira Caramelizado',
+          categoria: 'BOLOS',
+          preco: 11.00,
+          descricao: 'Receita tradicional da Dona Francisca, cremoso por dentro e dourado por fora.',
+          exigeCozinhaCompleta: false,
+          sazonalJunino: false,
+          estoque: 9,
+          icone: '🍰'
+        },
+        {
+          id: 4,
+          nome: 'Café Coado no Pano + Broa de Milho',
+          categoria: 'BEBIDAS',
+          preco: 9.50,
+          descricao: 'Café especial torra média passado na hora acompanhado de broa quentinha.',
+          exigeCozinhaCompleta: false,
+          sazonalJunino: false,
+          estoque: 30,
+          icone: '☕'
+        },
+        {
+          id: 5,
+          nome: 'Suco Natural de Caju da Serra (400ml)',
+          categoria: 'BEBIDAS',
+          preco: 8.90,
+          descricao: 'Polpa fresca de caju nordestino batida na hora, rico em vitamina C.',
+          exigeCozinhaCompleta: false,
+          sazonalJunino: false,
+          estoque: 0,
+          icone: '🍹'
+        },
+        {
+          id: 6,
+          nome: 'Combo Arraiá: Pamonha + Canjica Cremosa',
+          categoria: 'JUNINO',
+          preco: 21.00,
+          descricao: 'Edição especial de São João com milho verde selecionado e canela polvilhada.',
+          exigeCozinhaCompleta: false,
+          sazonalJunino: true,
+          estoque: 15,
+          icone: '🔥'
+        }
+      ],
+
+      pedidos: [
+        {
+          id: '#RN-401',
+          canal: 'APP',
+          modalidade: 'PICKUP',
+          cliente: 'Maria S. (***.891.234-**)',
+          itens: '1x Cuscuz Nordestino Completo, 1x Café Coado',
+          total: 28.40,
+          status: 'EM_PREPARO',
+          horario: '12:28'
+        }
+      ],
+
+      logsAuditoria: [
+        {
+          dataHora: '23/11/2026 11:45',
+          unidade: 'Recife - Boa Viagem',
+          responsavel: 'Gerente Carlos M.',
+          acao: 'AJUSTE_ESTOQUE',
+          detalhe: 'Suco de Caju zerado por atraso na entrega do fornecedor local.'
+        },
+        {
+          dataHora: '23/11/2026 12:10',
+          unidade: 'App Oficial',
+          responsavel: 'Titular ***.891.234-**',
+          acao: 'CONSENTIMENTO_LGPD',
+          detalhe: 'Opt-in explícito registrado para Clube Raízes (Marketing: Não).'
+        }
+      ],
+
+      casosTesteQa: [
+        { id: 'CT-01', req: 'RF-01 / RNF-03', tipo: 'Positivo • App', desc: 'Unidade Express oculta pratos que exigem cozinha completa.', status: 'PASSOU' },
+        { id: 'CT-02', req: 'RF-02', tipo: 'Positivo • Totem', desc: 'Ativar Período Junino exibe Combo Arraiá no cardápio.', status: 'PASSOU' },
+        { id: 'CT-03', req: 'RF-03 / RNF-01', tipo: 'Negativo • App', desc: 'Item com estoque 0 (Suco de Caju) bloqueia adição ao cesto.', status: 'PASSOU' },
+        { id: 'CT-04', req: 'RF-04 / RNF-04', tipo: 'Positivo • Pick-up', desc: 'Checkout Pix aprovado gera senha e atualiza fila da cozinha.', status: 'PASSOU' },
+        { id: 'CT-05', req: 'RF-05 / RNF-05', tipo: 'Positivo • LGPD', desc: 'CPF válido + Opt-in LGPD mascara dado (***.456.789-**).', status: 'PASSOU' },
+        { id: 'CT-06', req: 'RNF-05 (LGPD)', tipo: 'Negativo • LGPD', desc: 'Vincular CPF sem marcar checkbox LGPD bloqueia e abre aviso.', status: 'PASSOU' },
+        { id: 'CT-07', req: 'RNF-06 (LGPD)', tipo: 'Positivo • Matriz', desc: 'Anonimização de titular remove dados pessoais e gera log.', status: 'PASSOU' },
+        { id: 'CT-08', req: 'RF-06 / RNF-02', tipo: 'Negativo • Gateway', desc: 'Pagamento recusado preserva itens no cesto e alerta usuário.', status: 'PASSOU' },
+        { id: 'CT-09', req: 'RNF-02 / RNF-07', tipo: 'Negativo • Resiliência', desc: 'Timeout 15s no gateway exibe contingência sem travar tela.', status: 'PASSOU' },
+        { id: 'CT-10', req: 'RNF-01 / RNF-04', tipo: 'Negativo • Concorrência', desc: 'Bloqueio de duplo clique impede geração de pedidos duplicados.', status: 'PASSOU' },
+        { id: 'CT-11', req: 'RNF-05 (Totem)', tipo: 'Segurança • Kiosk', desc: 'Reinício de sessão limpa carrinho e CPF do cliente anterior.', status: 'PASSOU' },
+        { id: 'CT-12', req: 'RF-08 / RNF-08', tipo: 'Negativo • Auditoria', desc: 'Operação sensível exige justificativa ≥ 15 caracteres.', status: 'PASSOU' }
+      ]
+    };
+
+    // =========================================================================
+    // INICIALIZAÇÃO DA APLICAÇÃO
+    // =========================================================================
+    window.onload = function () {
+      try {
+        localStorage.setItem('raizes_cache_produtos', JSON.stringify(estadoSistema.produtos));
+      } catch (e) {
+        console.warn('Cache local indisponível neste navegador.');
+      }
+      renderizarTudo();
+    };
+
+    function renderizarTudo() {
+      renderizarCardapio();
+      renderizarCarrinho();
+      renderizarOperacaoLoja();
+      renderizarPainelGerente();
+      renderizarEstoqueGerente();
+      renderizarAuditoriaMatriz();
+      renderizarPainelQa();
+    }
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO E CONTROLES DE AMBIENTE
+    // =========================================================================
+    function mudarAba(aba) {
+      const abas = ['cliente', 'operacao', 'gerente', 'matriz', 'qa'];
+      abas.forEach(item => {
+        const viewEl = document.getElementById(`view-${item}`);
+        const tabEl = document.getElementById(`tab-${item}`);
+        if (viewEl) viewEl.classList.add('hidden');
+        if (tabEl) {
+          tabEl.className = 'tab-btn bg-cafe hover:bg-white/10 text-tapioca font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition';
+        }
+      });
+
+      const viewAtiva = document.getElementById(`view-${aba}`);
+      const tabAtiva = document.getElementById(`tab-${aba}`);
+      if (viewAtiva) viewAtiva.classList.remove('hidden');
+      if (tabAtiva) {
+        tabAtiva.className = 'tab-btn bg-cuscuz text-cafe font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition';
+      }
+
+      renderizarTudo();
+    }
+
+    function alterarUnidade() {
+      const seletor = document.getElementById('seletorUnidade');
+      estadoSistema.unidadeAtual = seletor.value;
+      const unidade = estadoSistema.unidades[estadoSistema.unidadeAtual];
+
+      document.getElementById('tituloUnidadeAtual').textContent = unidade.nome;
+      document.getElementById('subtituloUnidadeAtual').innerHTML = `Estrutura: <strong>${unidade.descricaoEstrutura}</strong>`;
+
+      // Remove do carrinho itens incompatíveis caso mude para loja reduzida
+      if (!unidade.cozinhaCompleta) {
+        const antes = estadoSistema.carrinho.length;
+        estadoSistema.carrinho = estadoSistema.carrinho.filter(item => {
+          const prod = estadoSistema.produtos.find(p => p.id === item.id);
+          return prod && !prod.exigeCozinhaCompleta;
+        });
+        if (estadoSistema.carrinho.length < antes) {
+          exibirToast('⚠️', 'Ajuste de Cardápio (CT-01)', 'Pratos que exigem chapa completa foram removidos pois esta unidade possui formato reduzido.');
+        }
+      }
+
+      renderizarTudo();
+    }
+
+    function alternarSazonalidade() {
+      estadoSistema.periodoJuninoAtivo = !estadoSistema.periodoJuninoAtivo;
+      const btn = document.getElementById('btnToggleJunino');
+      const label = document.getElementById('labelSazonal');
+
+      if (estadoSistema.periodoJuninoAtivo) {
+        label.textContent = 'Período: São João 🔥';
+        btn.classList.add('bg-cuscuz');
+        btn.classList.remove('bg-white');
+        exibirToast('🔥', 'Especial Arraiá Ativado (CT-02)', 'O Combo Junino de Pamonha e Canjica agora está visível no cardápio.');
+      } else {
+        label.textContent = 'Período: Regular';
+        btn.classList.remove('bg-cuscuz');
+        btn.classList.add('bg-white');
+        estadoSistema.carrinho = estadoSistema.carrinho.filter(item => {
+          const prod = estadoSistema.produtos.find(p => p.id === item.id);
+          return prod && !prod.sazonalJunino;
+        });
+      }
+      renderizarTudo();
+    }
+
+    function alternarModoCache() {
+      estadoSistema.modoCacheOffline = !estadoSistema.modoCacheOffline;
+      const banner = document.getElementById('bannerContingencia');
+      const label = document.getElementById('labelCache');
+      const btn = document.getElementById('btnToggleCache');
+
+      if (estadoSistema.modoCacheOffline) {
+        banner.classList.remove('hidden');
+        label.textContent = 'Rede: Offline (Cache)';
+        btn.classList.add('bg-terracota', 'text-white');
+        btn.classList.remove('bg-white', 'text-cafe');
+        exibirToast('⚡', 'Contingência Ativada', 'Simulando pico sem internet: operando via cache local (`localStorage`).');
+      } else {
+        banner.classList.add('hidden');
+        label.textContent = 'Rede: Online';
+        btn.classList.remove('bg-terracota', 'text-white');
+        btn.classList.add('bg-white', 'text-cafe');
+      }
+    }
+
+    function definirCanalCliente(canal) {
+      estadoSistema.canalCliente = canal;
+      const btnApp = document.getElementById('btnModoApp');
+      const btnTotem = document.getElementById('btnModoTotem');
+      const avisoTotem = document.getElementById('avisoModoTotem');
+      const badgeCanal = document.getElementById('badgeCanalPedido');
+
+      if (canal === 'TOTEM') {
+        btnTotem.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cafe text-cuscuz transition';
+        btnApp.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-cafe hover:bg-cuscuz/40 transition';
+        avisoTotem.classList.remove('hidden');
+        badgeCanal.textContent = 'Canal: TOTEM';
+      } else {
+        btnApp.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cafe text-cuscuz transition';
+        btnTotem.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-cafe hover:bg-cuscuz/40 transition';
+        avisoTotem.classList.add('hidden');
+        badgeCanal.textContent = 'Canal: APP';
+      }
+      renderizarCardapio();
+    }
+
+    function reiniciarSessaoTotem() {
+      estadoSistema.carrinho = [];
+      estadoSistema.cpfVinculado = null;
+      document.getElementById('inputCpfCliente').value = '';
+      document.getElementById('checkLgpdBasico').checked = false;
+      document.getElementById('checkLgpdMarketing').checked = false;
+      document.getElementById('statusFidelidadeCliente').classList.add('hidden');
+      renderizarCarrinho();
+      exibirToast('🔄', 'Sessão Limpa (CT-11 LGPD)', 'Carrinho e dados pessoais da sessão anterior foram apagados por segurança.');
+    }
+
+    // =========================================================================
+    // CARDÁPIO REGIONAL, CARRINHO, FIDELIDADE LGPD E CHECKOUT DESACOPLADO
+    // =========================================================================
+    function filtrarCategoria(categoria) {
+      estadoSistema.categoriaFiltro = categoria;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.getAttribute('data-cat') === categoria) {
+          btn.className = 'cat-btn bg-cafe text-cuscuz borda-xilo px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0';
+        } else {
+          btn.className = 'cat-btn bg-white text-cafe borda-xilo px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 hover:bg-cuscuz/30';
+        }
+      });
+      renderizarCardapio();
+    }
+
+    function renderizarCardapio() {
+      const grid = document.getElementById('gridCardapio');
+      if (!grid) return;
+
+      const unidade = estadoSistema.unidades[estadoSistema.unidadeAtual];
+      const ehTotem = estadoSistema.canalCliente === 'TOTEM';
+      grid.innerHTML = '';
+
+      const filtrados = estadoSistema.produtos.filter(prod => {
+        if (prod.exigeCozinhaCompleta && !unidade.cozinhaCompleta) return false;
+        if (prod.sazonalJunino && !estadoSistema.periodoJuninoAtivo) return false;
+        if (estadoSistema.categoriaFiltro !== 'TODOS' && prod.categoria !== estadoSistema.categoriaFiltro) return false;
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white borda-xilo rounded-2xl p-6 text-center text-xs sm:text-sm font-bold text-cafe/80">
+            Nenhum item disponível nesta categoria para a unidade ou período selecionado.
+          </div>
+        `;
+        return;
+      }
+
+      filtrados.forEach(prod => {
+        const esgotado = prod.estoque <= 0;
+        const paddingBotao = ehTotem ? 'py-3.5 text-sm' : 'py-2 text-xs';
+
+        const card = document.createElement('article');
+        card.className = `bg-white borda-xilo rounded-2xl p-4 shadow-xilo flex flex-col justify-between transition ${esgotado ? 'opacity-65' : ''}`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-3xl bg-tapioca borda-xilo w-12 h-12 rounded-xl flex items-center justify-center shrink-0">${prod.icone}</span>
+              <div class="flex flex-wrap justify-end gap-1">
+                ${prod.sazonalJunino ? '<span class="bg-cuscuz text-cafe border border-cafe text-[10px] font-extrabold px-2 py-0.5 rounded-full">🔥 Sazonal Junino</span>' : ''}
+                ${esgotado
+                  ? '<span class="bg-terracota text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">Esgotado hoje</span>'
+                  : `<span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">${prod.estoque} disp.</span>`
+                }
+              </div>
+            </div>
+            <h3 class="font-slab font-extrabold text-base text-cafe mt-3 leading-snug">${prod.nome}</h3>
+            <p class="text-xs text-cafe/75 mt-1 leading-relaxed">${prod.descricao}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-cafe/10 flex items-center justify-between gap-2">
+            <span class="font-slab font-extrabold text-lg text-terracota">${formatarMoeda(prod.preco)}</span>
+            <button
+              onclick="adicionarAoCarrinho(${prod.id})"
+              ${esgotado ? 'disabled' : ''}
+              class="btn-xilo ${esgotado ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-cuscuz hover:bg-cuscuz/80 text-cafe'} font-extrabold px-3.5 ${paddingBotao} rounded-xl">
+              ${esgotado ? 'Indisponível' : '+ Adicionar'}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function adicionarAoCarrinho(produtoId) {
+      const produto = estadoSistema.produtos.find(p => p.id === produtoId);
+      if (!produto || produto.estoque <= 0) {
+        exibirToast('❌', 'Item Indisponível (CT-03)', 'Este produto está com estoque zerado nesta unidade.');
+        return;
+      }
+
+      const existente = estadoSistema.carrinho.find(item => item.id === produtoId);
+      if (existente) {
+        if (existente.quantidade >= produto.estoque) {
+          exibirToast('⚠️', 'Limite de Estoque Local', `Temos apenas ${produto.estoque} unidades disponíveis no momento.`);
+          return;
+        }
+        existente.quantidade += 1;
+      } else {
+        estadoSistema.carrinho.push({
+          id: produto.id,
+          nome: produto.nome,
+          preco: produto.preco,
+          quantidade: 1
+        });
+      }
+
+      renderizarCarrinho();
+    }
+
+    function alterarQuantidadeCarrinho(produtoId, delta) {
+      const idx = estadoSistema.carrinho.findIndex(item => item.id === produtoId);
+      if (idx === -1) return;
+
+      const produto = estadoSistema.produtos.find(p => p.id === produtoId);
+      const novaQtd = estadoSistema.carrinho[idx].quantidade + delta;
+
+      if (novaQtd <= 0) {
+        estadoSistema.carrinho.splice(idx, 1);
+      } else if (produto && novaQtd <= produto.estoque) {
+        estadoSistema.carrinho[idx].quantidade = novaQtd;
+      } else {
+        exibirToast('⚠️', 'Estoque Máximo Atingido', 'Não há mais unidades disponíveis deste item na loja.');
+      }
+
+      renderizarCarrinho();
+    }
+
+    function calcularTotalCarrinho() {
+      return estadoSistema.carrinho.reduce((soma, item) => soma + item.preco * item.quantidade, 0);
+    }
+
+    function renderizarCarrinho() {
+      const lista = document.getElementById('listaCarrinho');
+      const totalEl = document.getElementById('valorTotalCarrinho');
+      const pontosEl = document.getElementById('pontosPrevistos');
+      const barraMobile = document.getElementById('barraCarrinhoMobile');
+      const mobileQtd = document.getElementById('mobileQtdItens');
+      const mobileTotal = document.getElementById('mobileTotalCesto');
+
+      if (!lista) return;
+
+      const total = calcularTotalCarrinho();
+      const totalItens = estadoSistema.carrinho.reduce((acc, i) => acc + i.quantidade, 0);
+      const pontos = Math.floor(total * 10);
+
+      totalEl.textContent = formatarMoeda(total);
+      pontosEl.textContent = `+${pontos} pts`;
+
+      if (barraMobile) {
+        if (totalItens > 0) {
+          barraMobile.classList.remove('hidden');
+          mobileQtd.textContent = `${totalItens} ${totalItens === 1 ? 'item' : 'itens'} no cesto`;
+          mobileTotal.textContent = formatarMoeda(total);
+        } else {
+          barraMobile.classList.add('hidden');
+        }
+      }
+
+      if (estadoSistema.carrinho.length === 0) {
+        lista.innerHTML = `
+          <div class="bg-tapioca/70 border border-dashed border-cafe/30 rounded-xl p-4 text-center text-xs text-cafe/70">
+            Seu cesto está vazio. Escolha uma tapioca ou cuscuz quentinho ao lado!
+          </div>
+        `;
+        return;
+      }
+
+      lista.innerHTML = '';
+      estadoSistema.carrinho.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between bg-tapioca borda-xilo rounded-xl px-3 py-2 text-xs';
+        div.innerHTML = `
+          <div class="pr-2">
+            <p class="font-extrabold text-cafe">${item.nome}</p>
+            <p class="text-terracota font-bold">${formatarMoeda(item.preco * item.quantidade)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="alterarQuantidadeCarrinho(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-white borda-xilo font-extrabold text-cafe">-</button>
+            <span class="font-extrabold w-5 text-center">${item.quantidade}</span>
+            <button onclick="alterarQuantidadeCarrinho(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-cuscuz borda-xilo font-extrabold text-cafe">+</button>
+          </div>
+        `;
+        lista.appendChild(div);
+      });
+    }
+
+    function selecionarModalidade(modalidade) {
+      estadoSistema.modalidadePedido = modalidade;
+      const btnPickup = document.getElementById('modPickup');
+      const btnLocal = document.getElementById('modLocal');
+
+      if (modalidade === 'PICKUP') {
+        btnPickup.className = 'borda-xilo bg-cuscuz text-cafe font-extrabold text-xs py-2.5 px-3 rounded-xl text-center';
+        btnLocal.className = 'borda-xilo bg-tapioca text-cafe font-bold text-xs py-2.5 px-3 rounded-xl text-center';
+      } else {
+        btnLocal.className = 'borda-xilo bg-cuscuz text-cafe font-extrabold text-xs py-2.5 px-3 rounded-xl text-center';
+        btnPickup.className = 'borda-xilo bg-tapioca text-cafe font-bold text-xs py-2.5 px-3 rounded-xl text-center';
+      }
+    }
+
+    function aplicarMascaraInputCPF(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      input.value = v;
+    }
+
+    function mascararCPF(cpf) {
+      const limpo = cpf.replace(/\D/g, '');
+      if (limpo.length !== 11) return '***.***.***-**';
+      return `***.${limpo.slice(3, 6)}.${limpo.slice(6, 9)}-**`;
+    }
+
+    function validarDigitosCPF(cpf) {
+      const limpo = cpf.replace(/\D/g, '');
+      if (limpo.length !== 11) return false;
+      if (/^(\d)\1{10}$/.test(limpo)) return false;
+      return true;
+    }
+
+    function validarCpfFidelidade() {
+      const cpfInput = document.getElementById('inputCpfCliente').value;
+      const aceiteBasico = document.getElementById('checkLgpdBasico').checked;
+      const aceiteMarketing = document.getElementById('checkLgpdMarketing').checked;
+      const statusBox = document.getElementById('statusFidelidadeCliente');
+
+      if (!validarDigitosCPF(cpfInput)) {
+        exibirToast('⚠️', 'CPF Inválido', 'Digite os 11 dígitos válidos do seu CPF (ex: 123.456.789-09).');
+        return;
+      }
+
+      if (!aceiteBasico) {
+        exibirToast('🛡️', 'Consentimento LGPD Obrigatório (CT-06)', 'Marque a caixa de consentimento explícito antes de vincular seu CPF ao programa.');
+        abrirModalLGPD();
+        return;
+      }
+
+      const mascarado = mascararCPF(cpfInput);
+      estadoSistema.cpfVinculado = mascarado;
+      statusBox.classList.remove('hidden');
+      statusBox.innerHTML = `✅ Titular vinculado: <strong>${mascarado}</strong> (Opt-in LGPD registrado)`;
+
+      const agora = new Date();
+      const horaFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toTimeString().slice(0, 5);
+      estadoSistema.logsAuditoria.unshift({
+        dataHora: horaFormatada,
+        unidade: estadoSistema.unidades[estadoSistema.unidadeAtual].nome,
+        responsavel: `Titular ${mascarado}`,
+        acao: 'CONSENTIMENTO_LGPD',
+        detalhe: `Opt-in explícito no ${estadoSistema.canalCliente} (Marketing segmentado: ${aceiteMarketing ? 'Sim' : 'Não'}).`
+      });
+
+      renderizarAuditoriaMatriz();
+      exibirToast('🌻', 'Fidelidade Vinculada (CT-05)', `CPF mascarado (${mascarado}) protegido conforme LGPD.`);
+    }
+
+    function selecionarPagamento(metodo) {
+      estadoSistema.metodoPagamento = metodo;
+      const btnPix = document.getElementById('payPix');
+      const btnCartao = document.getElementById('payCartao');
+
+      if (metodo === 'PIX') {
+        btnPix.className = 'borda-xilo bg-cafe text-cuscuz text-xs font-extrabold py-2 rounded-xl';
+        btnCartao.className = 'borda-xilo bg-white text-cafe text-xs font-bold py-2 rounded-xl';
+      } else {
+        btnCartao.className = 'borda-xilo bg-cafe text-cuscuz text-xs font-extrabold py-2 rounded-xl';
+        btnPix.className = 'borda-xilo bg-white text-cafe text-xs font-bold py-2 rounded-xl';
+      }
+    }
+
+    function finalizarPedido() {
+      if (estadoSistema.processandoPagamento) return;
+
+      if (estadoSistema.carrinho.length === 0) {
+        exibirToast('🧺', 'Cesto Vazio', 'Adicione pelo menos 1 item antes de finalizar o pedido.');
+        return;
+      }
+
+      estadoSistema.processandoPagamento = true;
+      const btn = document.getElementById('btnFinalizarPedido');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ COMUNICANDO COM GATEWAY EXTERNO...</span>';
+
+      const simulacao = document.getElementById('simuladorGateway').value;
+
+      setTimeout(() => {
+        estadoSistema.processandoPagamento = false;
+        btn.disabled = false;
+        btn.innerHTML = '<span>FINALIZAR E PAGAR AGORA</span>';
+
+        if (simulacao === 'RECUSADO') {
+          exibirToast(
+            '❌',
+            'Pagamento Recusado (CT-08)',
+            'A operadora externa não autorizou a transação. Seus itens continuam salvos no cesto!'
+          );
+          return;
+        }
+
+        if (simulacao === 'TIMEOUT') {
+          exibirToast(
+            '⏳',
+            'Timeout do Gateway Externo (CT-09)',
+            'O serviço de pagamento demorou mais de 15s. Você pode tentar novamente ou pagar direto na retirada.',
+            `<button onclick="esconderToast()" class="bg-cuscuz text-cafe font-extrabold px-2.5 py-1 rounded-lg">Pagar na Retirada</button>`
+          );
+          return;
+        }
+
+        // Caminho Feliz: APROVADO
+        estadoSistema.carrinho.forEach(item => {
+          const prod = estadoSistema.produtos.find(p => p.id === item.id);
+          if (prod) prod.estoque = Math.max(0, prod.estoque - item.quantidade);
+        });
+
+        estadoSistema.contadorPedidos += 1;
+        const novoId = `#RN-${estadoSistema.contadorPedidos}`;
+        estadoSistema.ultimoPedidoId = novoId;
+
+        const resumoItens = estadoSistema.carrinho.map(i => `${i.quantidade}x ${i.nome}`).join(', ');
+        const totalPedido = calcularTotalCarrinho();
+        const agora = new Date();
+
+        estadoSistema.pedidos.unshift({
+          id: novoId,
+          canal: estadoSistema.canalCliente,
+          modalidade: estadoSistema.modalidadePedido,
+          cliente: estadoSistema.cpfVinculado ? `Cliente (${estadoSistema.cpfVinculado})` : 'Cliente Avulso',
+          itens: resumoItens,
+          total: totalPedido,
+          status: 'RECEBIDO',
+          horario: agora.toTimeString().slice(0, 5)
+        });
+
+        document.getElementById('codigoUltimoPedido').textContent = novoId;
+        estadoSistema.carrinho = [];
+        renderizarTudo();
+        abrirModalRastreio();
+        exibirToast('✅', `Pedido ${novoId} Confirmado (CT-04)`, 'Pagamento aprovado pelo gateway externo e enviado para a cozinha.');
+      }, 700);
+    }
+
+    function abrirModalRastreio() {
+      const modal = document.getElementById('modalRastreio');
+      const conteudo = document.getElementById('conteudoRastreio');
+      const pedido = estadoSistema.pedidos.find(p => p.id === estadoSistema.ultimoPedidoId) || estadoSistema.pedidos[0];
+
+      if (!pedido) return;
+
+      const etapas = [
+        { chave: 'RECEBIDO', titulo: '1. Pedido Recebido', desc: 'Pagamento confirmado e enviado para loja' },
+        { chave: 'EM_PREPARO', titulo: '2. Na Cozinha', desc: 'Sendo preparado na hora pela equipe' },
+        { chave: 'PRONTO', titulo: '3. Pronto para Retirada', desc: 'Disponível no balcão Pick-up' },
+        { chave: 'ENTREGUE', titulo: '4. Entregue', desc: 'Pedido finalizado com sucesso' }
+      ];
+
+      const indiceAtual = etapas.findIndex(e => e.chave === pedido.status);
+
+      conteudo.innerHTML = `
+        <div class="bg-white borda-xilo rounded-xl p-3.5 text-center">
+          <span class="text-xs font-bold text-cafe/70">Senha de Retirada (${pedido.canal} • ${pedido.modalidade})</span>
+          <p class="font-xilo text-2xl text-terracota mt-0.5">${pedido.id}</p>
+          <p class="text-xs font-semibold text-cafe/80 mt-1">${pedido.itens}</p>
+        </div>
+        <div class="space-y-2">
+          ${etapas.map((et, idx) => {
+            const concluida = idx <= indiceAtual;
+            return `
+              <div class="flex items-center gap-3 p-2.5 rounded-xl border ${concluida ? 'bg-milho/15 border-milho text-cafe' : 'bg-white/60 border-cafe/15 text-cafe/50'}">
+                <span class="font-extrabold text-sm">${concluida ? '✅' : '⚪'}</span>
+                <div>
+                  <p class="text-xs font-extrabold">${et.titulo}</p>
+                  <p class="text-[11px]">${et.desc}</p>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function abrirModalLGPD() {
+      document.getElementById('modalLGPD').classList.remove('hidden');
+    }
+
+    function fecharModal(idModal) {
+      document.getElementById(idModal).classList.add('hidden');
+    }
+
+    // =========================================================================
+    // OPERAÇÃO DA LOJA (BALCÃO PDV & FILA KDS)
+    // =========================================================================
+    function renderizarOperacaoLoja() {
+      const gridPdv = document.getElementById('gridPdvRapido');
+      const listaFila = document.getElementById('listaFilaPedidos');
+      const badgeAtivos = document.getElementById('badgePedidosAtivos');
+
+      if (!gridPdv || !listaFila) return;
+
+      const ativos = estadoSistema.pedidos.filter(p => p.status !== 'ENTREGUE' && p.status !== 'CANCELADO');
+      if (badgeAtivos) badgeAtivos.textContent = ativos.length;
+
+      const unidade = estadoSistema.unidades[estadoSistema.unidadeAtual];
+      gridPdv.innerHTML = '';
+
+      estadoSistema.produtos
+        .filter(p => !(p.exigeCozinhaCompleta && !unidade.cozinhaCompleta))
+        .forEach(prod => {
+          const esgotado = prod.estoque <= 0;
+          const btn = document.createElement('button');
+          btn.disabled = esgotado;
+          btn.onclick = () => lancarPedidoBalcao(prod.id);
+          btn.className = `btn-xilo w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs ${esgotado ? 'bg-gray-200 opacity-60 cursor-not-allowed' : 'bg-tapioca hover:bg-cuscuz/40'}`;
+          btn.innerHTML = `
+            <span class="font-extrabold text-cafe">${prod.icone} ${prod.nome}</span>
+            <span class="font-slab font-bold text-terracota">${esgotado ? 'Esgotado' : formatarMoeda(prod.preco)}</span>
+          `;
+          gridPdv.appendChild(btn);
+        });
+
+      listaFila.innerHTML = '';
+      estadoSistema.pedidos.forEach(ped => {
+        const card = document.createElement('div');
+        card.className = 'bg-tapioca borda-xilo rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-xilo text-sm text-terracota">${ped.id}</span>
+              <span class="bg-cafe text-cuscuz text-[10px] font-extrabold px-2 py-0.5 rounded-md">${ped.canal}</span>
+              <span class="bg-white borda-xilo text-[10px] font-extrabold px-2 py-0.5 rounded-md">${ped.status}</span>
+              <span class="text-cafe/70 font-bold">${ped.horario}</span>
+            </div>
+            <p class="font-bold text-cafe mt-1">${ped.itens}</p>
+            <p class="text-[11px] text-cafe/75">${ped.cliente} • Total: <strong>${formatarMoeda(ped.total)}</strong></p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            ${ped.status !== 'ENTREGUE' && ped.status !== 'CANCELADO' ? `
+              <button onclick="avancarStatusPedido('${ped.id}')" class="btn-xilo bg-milho text-white font-extrabold px-3 py-1.5 rounded-lg">
+                Avançar Etapa →
+              </button>
+              <button onclick="abrirModalAuditoria('CANCELAMENTO_PEDIDO', '${ped.id}')" class="btn-xilo bg-white text-terracota font-extrabold px-2.5 py-1.5 rounded-lg" title="Cancelar com Auditoria">
+                ✕
+              </button>
+            ` : ''}
+          </div>
+        `;
+        listaFila.appendChild(card);
+      });
+    }
+
+    function lancarPedidoBalcao(produtoId) {
+      const prod = estadoSistema.produtos.find(p => p.id === produtoId);
+      if (!prod || prod.estoque <= 0) return;
+
+      prod.estoque -= 1;
+      estadoSistema.contadorPedidos += 1;
+      const novoId = `#RN-${estadoSistema.contadorPedidos}`;
+      const agora = new Date();
+
+      estadoSistema.pedidos.unshift({
+        id: novoId,
+        canal: 'BALCÃO',
+        modalidade: 'LOCAL',
+        cliente: 'Atendimento Presencial',
+        itens: `1x ${prod.nome}`,
+        total: prod.preco,
+        status: 'EM_PREPARO',
+        horario: agora.toTimeString().slice(0, 5)
+      });
+
+      renderizarTudo();
+      exibirToast('🏪', `Pedido Balcão ${novoId}`, `${prod.nome} enviado diretamente para a cozinha.`);
+    }
+
+    function avancarStatusPedido(pedidoId) {
+      const ordem = ['RECEBIDO', 'EM_PREPARO', 'PRONTO', 'ENTREGUE'];
+      const pedido = estadoSistema.pedidos.find(p => p.id === pedidoId);
+      if (!pedido) return;
+
+      const idx = ordem.indexOf(pedido.status);
+      if (idx >= 0 && idx < ordem.length - 1) {
+        pedido.status = ordem[idx + 1];
+        renderizarOperacaoLoja();
+        exibirToast('🍳', `Pedido ${pedido.id} Atualizado`, `Novo status sincronizado com o cliente: ${pedido.status}.`);
+      }
+    }
+
+    // =========================================================================
+    // PAINEL DO GERENTE DA UNIDADE (FINANCEIRO, TOP 5 & ESTOQUE)
+    // =========================================================================
+    function alterarPeriodoGerente(periodo) {
+      estadoSistema.periodoGerente = periodo;
+      ['dia', 'mes', 'ano'].forEach(p => {
+        const btn = document.getElementById(`btnPeriodo-${p}`);
+        if (!btn) return;
+        btn.className = p === periodo
+          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cafe text-cuscuz transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-cafe hover:bg-cuscuz/40 transition';
+      });
+      renderizarPainelGerente();
+    }
+
+    function renderizarPainelGerente() {
+      const unidade = estadoSistema.unidades[estadoSistema.unidadeAtual];
+      const ind = unidade.indicadores;
+      const periodo = estadoSistema.periodoGerente;
+
+      const elNome = document.getElementById('gerenteNomeUnidade');
+      if (!elNome) return;
+
+      elNome.textContent = unidade.nome;
+      document.getElementById('gerenteEquipeResumo').innerHTML = `Equipe no turno: <strong>${ind.equipeResumo}</strong>`;
+
+      const percDia = Math.min(100, Math.round((ind.faturamentoDia / ind.metaDia) * 100));
+      document.getElementById('kpiFaturamentoDia').textContent = formatarMoeda(ind.faturamentoDia);
+      document.getElementById('kpiMetaDiaTexto').textContent = `Meta Dia: ${formatarMoeda(ind.metaDia)}`;
+      document.getElementById('kpiMetaDiaPercentual').textContent = `${percDia}%`;
+      document.getElementById('barraMetaDia').style.width = `${percDia}%`;
+
+      const percMes = Math.min(100, Math.round((ind.faturamentoMes / ind.metaMes) * 100));
+      document.getElementById('kpiFaturamentoMes').textContent = formatarMoeda(ind.faturamentoMes);
+      document.getElementById('kpiMetaMesTexto').textContent = `Meta Mês: ${formatarMoeda(ind.metaMes)}`;
+      document.getElementById('kpiMetaMesPercentual').textContent = `${percMes}%`;
+      document.getElementById('barraMetaMes').style.width = `${percMes}%`;
+
+      const percAno = Math.min(100, Math.round((ind.faturamentoAno / ind.metaAno) * 100));
+      document.getElementById('kpiFaturamentoAno').textContent = formatarMoeda(ind.faturamentoAno);
+      document.getElementById('kpiMetaAnoTexto').textContent = `Meta Ano: ${formatarMoeda(ind.metaAno)}`;
+      document.getElementById('kpiMetaAnoPercentual').textContent = `${percAno}%`;
+      document.getElementById('barraMetaAno').style.width = `${percAno}%`;
+
+      document.getElementById('kpiHorarioPico').textContent = ind.horarioPico;
+      document.getElementById('kpiDetalhePico').textContent = ind.detalhePico;
+
+      document.getElementById('kpiCustosFixos').textContent = formatarMoeda(ind.custosFixos);
+      document.getElementById('kpiCustosPrevistos').textContent = formatarMoeda(ind.custosPrevistos);
+
+      const mapaLabelPeriodo = { dia: 'DIA', mes: 'MÊS', ano: 'ANO' };
+      const mapaSubtituloPeriodo = { dia: 'Hoje (Dia)', mes: 'Mês Atual', ano: 'Acumulado Ano' };
+      document.getElementById('badgePeriodoCaixa').textContent = mapaLabelPeriodo[periodo];
+      document.getElementById('kpiFluxoCaixa').textContent = `+ ${formatarMoeda(ind.fluxoCaixa[periodo])}`;
+
+      document.getElementById('kpiMargemLucro').textContent = ind.margemLucro;
+      document.getElementById('kpiLucroEstimado').textContent = `Lucro líquido est.: ${formatarMoeda(ind.lucroMensalEstimado)}/mês`;
+
+      document.getElementById('subtituloTop5Gerente').innerHTML =
+        `Ranking consolidado de vendas (App, Totem e Balcão) — Filtro ativo: <strong>${mapaSubtituloPeriodo[periodo]}</strong>`;
+
+      const listaTop5 = document.getElementById('listaTop5Gerente');
+      const ranking = ind.top5[periodo] || [];
+      const maxQtd = ranking.length > 0 ? ranking[0].qtd : 1;
+
+      listaTop5.innerHTML = ranking.map((item, idx) => {
+        const largura = Math.round((item.qtd / maxQtd) * 100);
+        return `
+          <div class="bg-tapioca/70 borda-xilo rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+              <span>#${idx + 1} ${item.icone} ${item.nome}</span>
+              <span class="text-terracota">${item.qtd} unid. • ${formatarMoeda(item.receita)}</span>
+            </div>
+            <div class="w-full bg-white borda-xilo h-2.5 rounded-full overflow-hidden">
+              <div class="bg-cuscuz h-full" style="width: ${largura}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarEstoqueGerente() {
+      const tbody = document.getElementById('tabelaEstoqueGerente');
+      if (!tbody) return;
+
+      tbody.innerHTML = '';
+      estadoSistema.produtos.forEach(prod => {
+        const esgotado = prod.estoque <= 0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-3 font-extrabold text-cafe">${prod.icone} ${prod.nome}</td>
+          <td class="p-3 text-xs">${prod.categoria}</td>
+          <td class="p-3 font-slab font-bold ${esgotado ? 'text-terracota' : 'text-milho'}">${prod.estoque} unid.</td>
+          <td class="p-3">
+            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${esgotado ? 'bg-terracota text-white' : 'bg-milho/15 text-milho'}">
+              ${esgotado ? 'Bloqueado (Esgotado)' : 'Ativo nos Canais'}
+            </span>
+          </td>
+          <td class="p-3 text-right space-x-1">
+            <button onclick="alterarEstoque(${prod.id}, 5, false)" class="btn-xilo bg-milho text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg">+5 Repor</button>
+            <button onclick="alterarEstoque(${prod.id}, 0, true)" class="btn-xilo bg-white text-terracota text-[11px] font-extrabold px-2.5 py-1 rounded-lg">Zerar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function alterarEstoque(produtoId, delta, zerar) {
+      const prod = estadoSistema.produtos.find(p => p.id === produtoId);
+      if (!prod) return;
+
+      prod.estoque = zerar ? 0 : prod.estoque + delta;
+      renderizarTudo();
+      exibirToast('📦', 'Estoque Sincronizado', `${prod.nome}: ${prod.estoque} unidades disponíveis.`);
+    }
+
+    // =========================================================================
+    // AUDITORIA SENSÍVEL & MATRIZ LGPD
+    // =========================================================================
+    function abrirModalAuditoria(tipoOperacao, idAlvo) {
+      estadoSistema.operacaoAuditoriaPendente = { tipoOperacao, idAlvo };
+      document.getElementById('descOperacaoAuditoria').textContent = `Operação: ${tipoOperacao} • Alvo: ${idAlvo}`;
+      document.getElementById('inputJustificativaAuditoria').value = '';
+      document.getElementById('erroJustificativa').classList.add('hidden');
+      document.getElementById('modalAuditoria').classList.remove('hidden');
+    }
+
+    function confirmarOperacaoAuditoria() {
+      const texto = document.getElementById('inputJustificativaAuditoria').value.trim();
+      const erroEl = document.getElementById('erroJustificativa');
+
+      if (texto.length < 15) {
+        erroEl.textContent = 'Erro (CT-12): A justificativa deve ter no mínimo 15 caracteres para auditoria.';
+        erroEl.classList.remove('hidden');
+        return;
+      }
+
+      const op = estadoSistema.operacaoAuditoriaPendente;
+      const agora = new Date();
+      const horaFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toTimeString().slice(0, 5);
+
+      if (op && op.tipoOperacao === 'CANCELAMENTO_PEDIDO') {
+        const pedido = estadoSistema.pedidos.find(p => p.id === op.idAlvo);
+        if (pedido) pedido.status = 'CANCELADO';
+      }
+
+      estadoSistema.logsAuditoria.unshift({
+        dataHora: horaFormatada,
+        unidade: estadoSistema.unidades[estadoSistema.unidadeAtual].nome,
+        responsavel: 'Gerente Unidade',
+        acao: op ? op.tipoOperacao : 'OPERACAO_SENSIVEL',
+        detalhe: `${op ? op.idAlvo + ' — ' : ''}${texto}`
+      });
+
+      fecharModal('modalAuditoria');
+      renderizarTudo();
+      exibirToast('🔐', 'Operação Auditada (CT-12)', 'Ação concluída e gravada na trilha imutável da Matriz.');
+    }
+
+    function renderizarAuditoriaMatriz() {
+      const tbody = document.getElementById('tabelaAuditoriaMatriz');
+      if (!tbody) return;
+
+      tbody.innerHTML = estadoSistema.logsAuditoria.map(log => `
+        <tr class="hover:bg-tapioca/50">
+          <td class="p-2.5">${log.dataHora}</td>
+          <td class="p-2.5">${log.unidade}</td>
+          <td class="p-2.5">${log.responsavel}</td>
+          <td class="p-2.5"><span class="bg-cuscuz/40 border border-cafe px-2 py-0.5 rounded text-[10px] font-extrabold">${log.acao}</span></td>
+          <td class="p-2.5 text-cafe/85">${log.detalhe}</td>
+        </tr>
+      `).join('');
+    }
+
+    function simularAnonimizacaoLGPD() {
+      const agora = new Date();
+      const horaFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toTimeString().slice(0, 5);
+
+      estadoSistema.logsAuditoria.unshift({
+        dataHora: horaFormatada,
+        unidade: 'Portal Privacidade (LGPD)',
+        responsavel: 'Solicitação Titular #992',
+        acao: 'ANONIMIZACAO_LGPD',
+        detalhe: 'Dados pessoais anonimizados por revogação de consentimento (Art. 18 LGPD).'
+      });
+
+      renderizarAuditoriaMatriz();
+      exibirToast('🛡️', 'Anonimização Concluída (CT-07)', 'Os dados pessoais do titular foram anonimizados com sucesso e registrados na trilha imutável.');
+    }
+
+    // =========================================================================
+    // PAINEL DE QUALIDADE DE SOFTWARE (MÉTRICAS ISO 25010 & RASTREABILIDADE)
+    // =========================================================================
+    function renderizarPainelQa() {
+      const tbody = document.getElementById('tabelaCasosTesteQa');
+      if (!tbody) return;
+
+      tbody.innerHTML = '';
+      let totalPassou = 0;
+      let totalFalhou = 0;
+
+      estadoSistema.casosTesteQa.forEach((ct, index) => {
+        if (ct.status === 'PASSOU') totalPassou++;
+        if (ct.status === 'FALHOU') totalFalhou++;
+
+        const badgeClasse = ct.status === 'PASSOU'
+          ? 'bg-milho text-white'
+          : 'bg-terracota text-white';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-tapioca/50';
+        tr.innerHTML = `
+          <td class="p-2.5 font-extrabold text-cafe">${ct.id}</td>
+          <td class="p-2.5 text-terracota font-bold">${ct.req}</td>
+          <td class="p-2.5">${ct.tipo}</td>
+          <td class="p-2.5 text-cafe/85">${ct.desc}</td>
+          <td class="p-2.5 text-center">
+            <button onclick="alternarStatusCasoTeste(${index})" class="btn-xilo ${badgeClasse} text-[11px] font-extrabold px-3 py-1 rounded-lg">
+              ${ct.status === 'PASSOU' ? '✅ PASSOU' : '❌ FALHOU'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const total = estadoSistema.casosTesteQa.length;
+      const taxaDefeitos = ((totalFalhou / total) * 100).toFixed(1).replace('.', ',');
+      const elDefeitos = document.getElementById('kpiQaDefeitos');
+      const elResumo = document.getElementById('resumoExecucaoQa');
+
+      if (elDefeitos) {
+        elDefeitos.textContent = `${taxaDefeitos}%`;
+        elDefeitos.className = totalFalhou === 0
+          ? 'font-slab font-extrabold text-2xl text-milho mt-1'
+          : 'font-slab font-extrabold text-2xl text-terracota mt-1';
+      }
+
+      if (elResumo) {
+        elResumo.textContent = `${totalPassou}/${total} Cenários Aprovados`;
+      }
+    }
+
+    function alternarStatusCasoTeste(index) {
+      const atual = estadoSistema.casosTesteQa[index].status;
+      estadoSistema.casosTesteQa[index].status = atual === 'PASSOU' ? 'FALHOU' : 'PASSOU';
+      renderizarPainelQa();
+    }
+
+    function simularTesteCargaQA() {
+      const latenciaSimulada = (Math.random() * (0.68 - 0.28) + 0.28).toFixed(2);
+      const ms = Math.round(latenciaSimulada * 1000);
+      const elTempo = document.getElementById('kpiQaTempoResposta');
+      const elDetalhe = document.getElementById('kpiQaDetalheCarga');
+
+      if (elTempo) elTempo.textContent = `${latenciaSimulada.replace('.', ',')}s (${ms}ms)`;
+      if (elDetalhe) elDetalhe.textContent = '✅ Aprovado no teste de estresse (500 usuários virtuais < 2,0s).';
+
+      exibirToast('⚡', 'Benchmark Concluído (500 Usuários)', `Tempo médio de resposta de ${ms}ms — dentro do SLO obrigatório (< 2.000ms).`);
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS DE UI (SCROLL MOBILE E TOAST)
+    // =========================================================================
+    function irParaCarrinhoMobile() {
+      const painel = document.getElementById('painelCarrinho');
+      if (painel) painel.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    let timerToast = null;
+    function exibirToast(icone, titulo, mensagem, acoesHtml = '') {
+      const toast = document.getElementById('toastNotificacao');
+      document.getElementById('toastIcone').textContent = icone;
+      document.getElementById('toastTitulo').textContent = titulo;
+      document.getElementById('toastMensagem').textContent = mensagem;
+
+      const acoesBox = document.getElementById('toastAcoesExtra');
+      if (acoesHtml) {
+        acoesBox.innerHTML = acoesHtml;
+        acoesBox.classList.remove('hidden');
+      } else {
+        acoesBox.innerHTML = '';
+        acoesBox.classList.add('hidden');
+      }
+
+      toast.classList.remove('hidden');
+      if (timerToast) clearTimeout(timerToast);
+      timerToast = setTimeout(esconderToast, 5500);
+    }
+
+    function esconderToast() {
+      document.getElementById('toastNotificacao').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
