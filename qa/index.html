@@ -202,7 +202,89 @@
   </main>
 
   <script>
-    // PEDAÇO 3: cole aqui o array casosTesteQa e as 3 funções do QA
+
+    const casosTesteQa = [
+        { id: 'CT-01', req: 'RF-01 / RNF-03', tipo: 'Positivo • App', desc: 'Unidade Express oculta pratos que exigem cozinha completa.', status: 'PASSOU' },
+        { id: 'CT-02', req: 'RF-02', tipo: 'Positivo • Totem', desc: 'Ativar Período Junino exibe Combo Arraiá no cardápio.', status: 'PASSOU' },
+        { id: 'CT-03', req: 'RF-03 / RNF-01', tipo: 'Negativo • App', desc: 'Item com estoque 0 (Suco de Caju) bloqueia adição ao cesto.', status: 'PASSOU' },
+        { id: 'CT-04', req: 'RF-04 / RNF-04', tipo: 'Positivo • Pick-up', desc: 'Checkout Pix aprovado gera senha e atualiza fila da cozinha.', status: 'PASSOU' },
+        { id: 'CT-05', req: 'RF-05 / RNF-05', tipo: 'Positivo • LGPD', desc: 'CPF válido + Opt-in LGPD mascara dado (***.456.789-**).', status: 'PASSOU' },
+        { id: 'CT-06', req: 'RNF-05 (LGPD)', tipo: 'Negativo • LGPD', desc: 'Vincular CPF sem marcar checkbox LGPD bloqueia e abre aviso.', status: 'PASSOU' },
+        { id: 'CT-07', req: 'RNF-06 (LGPD)', tipo: 'Positivo • Matriz', desc: 'Anonimização de titular remove dados pessoais e gera log.', status: 'PASSOU' },
+        { id: 'CT-08', req: 'RF-06 / RNF-02', tipo: 'Negativo • Gateway', desc: 'Pagamento recusado preserva itens no cesto e alerta usuário.', status: 'PASSOU' },
+        { id: 'CT-09', req: 'RNF-02 / RNF-07', tipo: 'Negativo • Resiliência', desc: 'Timeout 15s no gateway exibe contingência sem travar tela.', status: 'PASSOU' },
+        { id: 'CT-10', req: 'RNF-01 / RNF-04', tipo: 'Negativo • Concorrência', desc: 'Bloqueio de duplo clique impede geração de pedidos duplicados.', status: 'PASSOU' },
+        { id: 'CT-11', req: 'RNF-05 (Totem)', tipo: 'Segurança • Kiosk', desc: 'Reinício de sessão limpa carrinho e CPF do cliente anterior.', status: 'PASSOU' },
+        { id: 'CT-12', req: 'RF-08 / RNF-08', tipo: 'Negativo • Auditoria', desc: 'Operação sensível exige justificativa ≥ 15 caracteres.', status: 'PASSOU' }
+      ];
+      function renderizarPainelQa() {
+      const tbody = document.getElementById('tabelaCasosTesteQa');
+      if (!tbody) return;
+
+      tbody.innerHTML = '';
+      let totalPassou = 0;
+      let totalFalhou = 0;
+
+      casosTesteQa.forEach((ct, index) => {
+        if (ct.status === 'PASSOU') totalPassou++;
+        if (ct.status === 'FALHOU') totalFalhou++;
+
+        const badgeClasse = ct.status === 'PASSOU'
+          ? 'bg-milho text-white'
+          : 'bg-terracota text-white';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-tapioca/50';
+        tr.innerHTML = `
+          <td class="p-2.5 font-extrabold text-cafe">${ct.id}</td>
+          <td class="p-2.5 text-terracota font-bold">${ct.req}</td>
+          <td class="p-2.5">${ct.tipo}</td>
+          <td class="p-2.5 text-cafe/85">${ct.desc}</td>
+          <td class="p-2.5 text-center">
+            <button onclick="alternarStatusCasoTeste(${index})" class="btn-xilo ${badgeClasse} text-[11px] font-extrabold px-3 py-1 rounded-lg">
+              ${ct.status === 'PASSOU' ? '✅ PASSOU' : '❌ FALHOU'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const total = casosTesteQa.length;
+      const taxaDefeitos = ((totalFalhou / total) * 100).toFixed(1).replace('.', ',');
+      const elDefeitos = document.getElementById('kpiQaDefeitos');
+      const elResumo = document.getElementById('resumoExecucaoQa');
+
+      if (elDefeitos) {
+        elDefeitos.textContent = `${taxaDefeitos}%`;
+        elDefeitos.className = totalFalhou === 0
+          ? 'font-slab font-extrabold text-2xl text-milho mt-1'
+          : 'font-slab font-extrabold text-2xl text-terracota mt-1';
+      }
+
+      if (elResumo) {
+        elResumo.textContent = `${totalPassou}/${total} Cenários Aprovados`;
+      }
+    }
+
+    function alternarStatusCasoTeste(index) {
+      const atual = casosTesteQa[index].status;
+      casosTesteQa[index].status = atual === 'PASSOU' ? 'FALHOU' : 'PASSOU';
+      renderizarPainelQa();
+    }
+
+    function simularTesteCargaQA() {
+      const latenciaSimulada = (Math.random() * (0.68 - 0.28) + 0.28).toFixed(2);
+      const ms = Math.round(latenciaSimulada * 1000);
+      const elTempo = document.getElementById('kpiQaTempoResposta');
+      const elDetalhe = document.getElementById('kpiQaDetalheCarga');
+
+      if (elTempo) elTempo.textContent = `${latenciaSimulada.replace('.', ',')}s (${ms}ms)`;
+      if (elDetalhe) elDetalhe.textContent = '✅ Aprovado no teste de estresse (500 usuários virtuais < 2,0s).';
+
+     alert('Benchmark concluído');
+    }
+
+window.onload = renderizarPainelQa;
   </script>
 
 </body>
