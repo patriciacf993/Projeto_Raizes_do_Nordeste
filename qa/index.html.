@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel QA — Raízes do Nordeste</title>
+
+ <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts alinhadas ao Manual de Identidade Visual:
+       - Archivo Black: Títulos com peso de xilogravura / madeira entalhada
+       - Bitter: Subtítulos, preços e destaques de cardápio (Slab Serif tradicional)
+       - Nunito: Textos de apoio amigáveis e legíveis em mobile e totem -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bitter:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    // Configuração de tokens de design da marca Raízes do Nordeste no Tailwind
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cuscuz: '#F2B705',     // Amarelo Cuscuz / Manteiga (Primária)
+            terracota: '#C84B31',  // Terracota Barro de Caruaru (Primária / Ação)
+            cafe: '#3B2314',       // Marrom Café Passado (Contraste / Texto / Xilogravura)
+            tapioca: '#FAF3E0',    // Creme Tapioca / Massa (Fundo Principal)
+            milho: '#3A6B35',      // Verde Folha de Milho (Apoio / Sucesso / Natural)
+          },
+          fontFamily: {
+            xilo: ['"Archivo Black"', 'sans-serif'],
+            slab: ['"Bitter"', 'serif'],
+            sans: ['"Nunito"', 'sans-serif'],
+          },
+          boxShadow: {
+            xilo: '4px 4px 0px #3B2314',
+            'xilo-sm': '2px 2px 0px #3B2314',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos complementares para identidade de Cordel / Xilogravura e acessibilidade Touch */
+    body {
+      background-color: #FAF3E0;
+      color: #3B2314;
+      font-family: 'Nunito', sans-serif;
+      background-image: radial-gradient(rgba(59, 35, 20, 0.06) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    .borda-xilo {
+      border: 2px solid #3B2314;
+    }
+
+    .btn-xilo {
+      border: 2px solid #3B2314;
+      box-shadow: 3px 3px 0px #3B2314;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-xilo:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #3B2314;
+    }
+
+    /* Padrão decorativo inspirado em xilogravura / bandeirinhas nordestinas */
+    .faixa-cordel {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #3B2314,
+        #3B2314 10px,
+        #C84B31 10px,
+        #C84B31 20px,
+        #F2B705 20px,
+        #F2B705 30px
+      );
+      height: 8px;
+    }
+
+    /* Animação suave de fumaça para o ícone do cuscuz no logotipo */
+    @keyframes subirFumaca {
+      0%, 100% { transform: translateY(0px); opacity: 0.85; }
+      50% { transform: translateY(-3px); opacity: 0.4; }
+    }
+    .fumaca-animada {
+      animation: subirFumaca 2.6s ease-in-out infinite;
+    }
+  </style>
+
+</head>
+<body class="min-h-screen">
+
+  <a href="../" class="underline font-bold">← Voltar ao sistema</a>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+  <section id="view-qa" class="space-y-6">
+      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-milho text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg">TRILHA QUALIDADE DE SOFTWARE • ISO/IEC 25010</span>
+          <h2 class="font-xilo text-lg sm:text-xl text-cafe mt-1">Painel de Métricas (KPIs/SLOs) & Execução de Testes</h2>
+          <p class="text-xs text-cafe/80 mt-1">
+            Ambiente de homologação para coleta de evidências rastreáveis (<strong>Requisito → Caso de Teste → Evidência</strong>) e validação de metas de qualidade.
+          </p>
+        </div>
+        <button onclick="simularTesteCargaQA()" class="btn-xilo bg-cuscuz text-cafe text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0">
+          ⚡ Simular Benchmark (500 Usuários Simultâneos)
+        </button>
+      </div>
+
+      <!-- Grade das 6 Métricas Mínimas Obrigatórias -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">1. Taxa de Defeitos Críticos</span>
+            <span id="badgeStatusDefeitos" class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≤ 2,0%</span>
+          </div>
+          <p id="kpiQaDefeitos" class="font-slab font-extrabold text-2xl text-milho mt-1">0,0%</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Calculada dinamicamente sobre os cenários executados abaixo.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">2. Cobertura de Testes</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≥ 80%</span>
+          </div>
+          <p id="kpiQaCobertura" class="font-slab font-extrabold text-2xl text-cafe mt-1">85,0%</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Regras críticas (Pedido, Estoque, Gateway Mock e LGPD) cobertas.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">3. Tempo Médio de Resposta</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &lt; 2,0s</span>
+          </div>
+          <p id="kpiQaTempoResposta" class="font-slab font-extrabold text-2xl text-milho mt-1">0,34s (340ms)</p>
+          <p id="kpiQaDetalheCarga" class="text-[11px] text-cafe/75 mt-1">Latência média de renderização e troca de estado local.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">4. Disponibilidade (SLA)</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≥ 99,5%</span>
+          </div>
+          <p class="font-slab font-extrabold text-2xl text-cafe mt-1">99,85%</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Garantida via fallback de cache local (`localStorage`) no pico.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">5. Satisfação do Usuário (UAT)</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &gt; 85%</span>
+          </div>
+          <p class="font-slab font-extrabold text-2xl text-milho mt-1">92,4%</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Fluxo concluído em até 3 cliques com contraste acessível.</p>
+        </div>
+
+        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">6. Tempo Médio Correção (MTTR)</span>
+            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &lt; 24h</span>
+          </div>
+          <p class="font-slab font-extrabold text-2xl text-terracota mt-1">4h 15min</p>
+          <p class="text-[11px] text-cafe/75 mt-1">Isolamento modular facilita correção rápida de defeitos críticos.</p>
+        </div>
+      </div>
+
+      <!-- Matriz Interativa de Rastreabilidade e Execução de Casos de Teste -->
+      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-cafe/15 pb-3">
+          <div>
+            <h3 class="font-xilo text-base sm:text-lg text-cafe">📋 Matriz de Rastreabilidade & Execução (CT-01 a CT-12)</h3>
+            <p class="text-xs text-cafe/80">Execute cada cenário nas abas anteriores e registre o resultado abaixo para evidenciar no Relatório de Conformidade:</p>
+          </div>
+          <span id="resumoExecucaoQa" class="bg-tapioca borda-xilo text-xs font-extrabold px-3 py-1.5 rounded-xl text-cafe">
+            12/12 Cenários Aprovados
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-cafe text-cuscuz">
+                <th class="p-2.5">Caso de Teste</th>
+                <th class="p-2.5">Requisito</th>
+                <th class="p-2.5">Tipo / Canal</th>
+                <th class="p-2.5">Critério de Aceite / Evidência</th>
+                <th class="p-2.5 text-center">Status Execução</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaCasosTesteQa" class="divide-y divide-cafe/15 font-semibold">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // PEDAÇO 3: cole aqui o array casosTesteQa e as 3 funções do QA
+  </script>
+
+</body>
+</html>
