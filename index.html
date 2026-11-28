@@ -176,9 +176,6 @@
         <button onclick="mudarAba('matriz')" id="tab-matriz" class="tab-btn bg-cafe hover:bg-white/10 text-tapioca font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
           <span>🏛️</span> Matriz & Auditoria LGPD
         </button>
-
-        <button onclick="mudarAba('qa')" id="tab-qa" class="tab-btn bg-cafe hover:bg-white/10 text-tapioca font-bold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
-          <span>🧪</span> Painel QA & Métricas
         </button>
       </div>
     </nav>
@@ -671,111 +668,6 @@
       </div>
     </section>
 
-    <!-- =====================================================================
-         VISÃO 5: PAINEL DE GARANTIA DA QUALIDADE (MÉTRICAS ISO 25010 & EXECUÇÃO QA)
-         ===================================================================== -->
-    <section id="view-qa" class="hidden space-y-6">
-      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span class="bg-milho text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg">TRILHA QUALIDADE DE SOFTWARE • ISO/IEC 25010</span>
-          <h2 class="font-xilo text-lg sm:text-xl text-cafe mt-1">Painel de Métricas (KPIs/SLOs) & Execução de Testes</h2>
-          <p class="text-xs text-cafe/80 mt-1">
-            Ambiente de homologação para coleta de evidências rastreáveis (<strong>Requisito → Caso de Teste → Evidência</strong>) e validação de metas de qualidade.
-          </p>
-        </div>
-        <button onclick="simularTesteCargaQA()" class="btn-xilo bg-cuscuz text-cafe text-xs font-extrabold px-4 py-2.5 rounded-xl shrink-0">
-          ⚡ Simular Benchmark (500 Usuários Simultâneos)
-        </button>
-      </div>
-
-      <!-- Grade das 6 Métricas Mínimas Obrigatórias -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">1. Taxa de Defeitos Críticos</span>
-            <span id="badgeStatusDefeitos" class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≤ 2,0%</span>
-          </div>
-          <p id="kpiQaDefeitos" class="font-slab font-extrabold text-2xl text-milho mt-1">0,0%</p>
-          <p class="text-[11px] text-cafe/75 mt-1">Calculada dinamicamente sobre os cenários executados abaixo.</p>
-        </div>
-
-        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">2. Cobertura de Testes</span>
-            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≥ 80%</span>
-          </div>
-          <p id="kpiQaCobertura" class="font-slab font-extrabold text-2xl text-cafe mt-1">85,0%</p>
-          <p class="text-[11px] text-cafe/75 mt-1">Regras críticas (Pedido, Estoque, Gateway Mock e LGPD) cobertas.</p>
-        </div>
-
-        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">3. Tempo Médio de Resposta</span>
-            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &lt; 2,0s</span>
-          </div>
-          <p id="kpiQaTempoResposta" class="font-slab font-extrabold text-2xl text-milho mt-1">0,34s (340ms)</p>
-          <p id="kpiQaDetalheCarga" class="text-[11px] text-cafe/75 mt-1">Latência média de renderização e troca de estado local.</p>
-        </div>
-
-        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">4. Disponibilidade (SLA)</span>
-            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: ≥ 99,5%</span>
-          </div>
-          <p class="font-slab font-extrabold text-2xl text-cafe mt-1">99,85%</p>
-          <p class="text-[11px] text-cafe/75 mt-1">Garantida via fallback de cache local (`localStorage`) no pico.</p>
-        </div>
-
-        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">5. Satisfação do Usuário (UAT)</span>
-            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &gt; 85%</span>
-          </div>
-          <p class="font-slab font-extrabold text-2xl text-milho mt-1">92,4%</p>
-          <p class="text-[11px] text-cafe/75 mt-1">Fluxo concluído em até 3 cliques com contraste acessível.</p>
-        </div>
-
-        <div class="bg-white borda-xilo rounded-2xl p-4 shadow-xilo">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cafe/70">6. Tempo Médio Correção (MTTR)</span>
-            <span class="bg-milho/15 text-milho text-[10px] font-extrabold px-2 py-0.5 rounded-full">META: &lt; 24h</span>
-          </div>
-          <p class="font-slab font-extrabold text-2xl text-terracota mt-1">4h 15min</p>
-          <p class="text-[11px] text-cafe/75 mt-1">Isolamento modular facilita correção rápida de defeitos críticos.</p>
-        </div>
-      </div>
-
-      <!-- Matriz Interativa de Rastreabilidade e Execução de Casos de Teste -->
-      <div class="bg-white borda-xilo rounded-2xl p-5 shadow-xilo space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-cafe/15 pb-3">
-          <div>
-            <h3 class="font-xilo text-base sm:text-lg text-cafe">📋 Matriz de Rastreabilidade & Execução (CT-01 a CT-12)</h3>
-            <p class="text-xs text-cafe/80">Execute cada cenário nas abas anteriores e registre o resultado abaixo para evidenciar no Relatório de Conformidade:</p>
-          </div>
-          <span id="resumoExecucaoQa" class="bg-tapioca borda-xilo text-xs font-extrabold px-3 py-1.5 rounded-xl text-cafe">
-            12/12 Cenários Aprovados
-          </span>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-cafe text-cuscuz">
-                <th class="p-2.5">Caso de Teste</th>
-                <th class="p-2.5">Requisito</th>
-                <th class="p-2.5">Tipo / Canal</th>
-                <th class="p-2.5">Critério de Aceite / Evidência</th>
-                <th class="p-2.5 text-center">Status Execução</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaCasosTesteQa" class="divide-y divide-cafe/15 font-semibold">
-              <!-- Preenchido via JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <!-- BARRA FLUTUANTE DE ATALHO DO CESTO (MOBILE/TABLET < 1024px) -->
@@ -1132,21 +1024,6 @@
           detalhe: 'Opt-in explícito registrado para Clube Raízes (Marketing: Não).'
         }
       ],
-
-      casosTesteQa: [
-        { id: 'CT-01', req: 'RF-01 / RNF-03', tipo: 'Positivo • App', desc: 'Unidade Express oculta pratos que exigem cozinha completa.', status: 'PASSOU' },
-        { id: 'CT-02', req: 'RF-02', tipo: 'Positivo • Totem', desc: 'Ativar Período Junino exibe Combo Arraiá no cardápio.', status: 'PASSOU' },
-        { id: 'CT-03', req: 'RF-03 / RNF-01', tipo: 'Negativo • App', desc: 'Item com estoque 0 (Suco de Caju) bloqueia adição ao cesto.', status: 'PASSOU' },
-        { id: 'CT-04', req: 'RF-04 / RNF-04', tipo: 'Positivo • Pick-up', desc: 'Checkout Pix aprovado gera senha e atualiza fila da cozinha.', status: 'PASSOU' },
-        { id: 'CT-05', req: 'RF-05 / RNF-05', tipo: 'Positivo • LGPD', desc: 'CPF válido + Opt-in LGPD mascara dado (***.456.789-**).', status: 'PASSOU' },
-        { id: 'CT-06', req: 'RNF-05 (LGPD)', tipo: 'Negativo • LGPD', desc: 'Vincular CPF sem marcar checkbox LGPD bloqueia e abre aviso.', status: 'PASSOU' },
-        { id: 'CT-07', req: 'RNF-06 (LGPD)', tipo: 'Positivo • Matriz', desc: 'Anonimização de titular remove dados pessoais e gera log.', status: 'PASSOU' },
-        { id: 'CT-08', req: 'RF-06 / RNF-02', tipo: 'Negativo • Gateway', desc: 'Pagamento recusado preserva itens no cesto e alerta usuário.', status: 'PASSOU' },
-        { id: 'CT-09', req: 'RNF-02 / RNF-07', tipo: 'Negativo • Resiliência', desc: 'Timeout 15s no gateway exibe contingência sem travar tela.', status: 'PASSOU' },
-        { id: 'CT-10', req: 'RNF-01 / RNF-04', tipo: 'Negativo • Concorrência', desc: 'Bloqueio de duplo clique impede geração de pedidos duplicados.', status: 'PASSOU' },
-        { id: 'CT-11', req: 'RNF-05 (Totem)', tipo: 'Segurança • Kiosk', desc: 'Reinício de sessão limpa carrinho e CPF do cliente anterior.', status: 'PASSOU' },
-        { id: 'CT-12', req: 'RF-08 / RNF-08', tipo: 'Negativo • Auditoria', desc: 'Operação sensível exige justificativa ≥ 15 caracteres.', status: 'PASSOU' }
-      ]
     };
 
     // =========================================================================
@@ -1168,7 +1045,6 @@
       renderizarPainelGerente();
       renderizarEstoqueGerente();
       renderizarAuditoriaMatriz();
-      renderizarPainelQa();
     }
 
     function formatarMoeda(valor) {
@@ -1967,76 +1843,6 @@
 
       renderizarAuditoriaMatriz();
       exibirToast('🛡️', 'Anonimização Concluída (CT-07)', 'Os dados pessoais do titular foram anonimizados com sucesso e registrados na trilha imutável.');
-    }
-
-    // =========================================================================
-    // PAINEL DE QUALIDADE DE SOFTWARE (MÉTRICAS ISO 25010 & RASTREABILIDADE)
-    // =========================================================================
-    function renderizarPainelQa() {
-      const tbody = document.getElementById('tabelaCasosTesteQa');
-      if (!tbody) return;
-
-      tbody.innerHTML = '';
-      let totalPassou = 0;
-      let totalFalhou = 0;
-
-      estadoSistema.casosTesteQa.forEach((ct, index) => {
-        if (ct.status === 'PASSOU') totalPassou++;
-        if (ct.status === 'FALHOU') totalFalhou++;
-
-        const badgeClasse = ct.status === 'PASSOU'
-          ? 'bg-milho text-white'
-          : 'bg-terracota text-white';
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-tapioca/50';
-        tr.innerHTML = `
-          <td class="p-2.5 font-extrabold text-cafe">${ct.id}</td>
-          <td class="p-2.5 text-terracota font-bold">${ct.req}</td>
-          <td class="p-2.5">${ct.tipo}</td>
-          <td class="p-2.5 text-cafe/85">${ct.desc}</td>
-          <td class="p-2.5 text-center">
-            <button onclick="alternarStatusCasoTeste(${index})" class="btn-xilo ${badgeClasse} text-[11px] font-extrabold px-3 py-1 rounded-lg">
-              ${ct.status === 'PASSOU' ? '✅ PASSOU' : '❌ FALHOU'}
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      const total = estadoSistema.casosTesteQa.length;
-      const taxaDefeitos = ((totalFalhou / total) * 100).toFixed(1).replace('.', ',');
-      const elDefeitos = document.getElementById('kpiQaDefeitos');
-      const elResumo = document.getElementById('resumoExecucaoQa');
-
-      if (elDefeitos) {
-        elDefeitos.textContent = `${taxaDefeitos}%`;
-        elDefeitos.className = totalFalhou === 0
-          ? 'font-slab font-extrabold text-2xl text-milho mt-1'
-          : 'font-slab font-extrabold text-2xl text-terracota mt-1';
-      }
-
-      if (elResumo) {
-        elResumo.textContent = `${totalPassou}/${total} Cenários Aprovados`;
-      }
-    }
-
-    function alternarStatusCasoTeste(index) {
-      const atual = estadoSistema.casosTesteQa[index].status;
-      estadoSistema.casosTesteQa[index].status = atual === 'PASSOU' ? 'FALHOU' : 'PASSOU';
-      renderizarPainelQa();
-    }
-
-    function simularTesteCargaQA() {
-      const latenciaSimulada = (Math.random() * (0.68 - 0.28) + 0.28).toFixed(2);
-      const ms = Math.round(latenciaSimulada * 1000);
-      const elTempo = document.getElementById('kpiQaTempoResposta');
-      const elDetalhe = document.getElementById('kpiQaDetalheCarga');
-
-      if (elTempo) elTempo.textContent = `${latenciaSimulada.replace('.', ',')}s (${ms}ms)`;
-      if (elDetalhe) elDetalhe.textContent = '✅ Aprovado no teste de estresse (500 usuários virtuais < 2,0s).';
-
-      exibirToast('⚡', 'Benchmark Concluído (500 Usuários)', `Tempo médio de resposta de ${ms}ms — dentro do SLO obrigatório (< 2.000ms).`);
     }
 
     // =========================================================================
